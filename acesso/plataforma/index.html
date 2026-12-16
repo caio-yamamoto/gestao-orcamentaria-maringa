@@ -6,16 +6,13 @@
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}
 body.sem-acesso{visibility:hidden}
-.acesso-pe{margin-top:auto;position:sticky;bottom:0;z-index:3;background:var(--side);display:flex;flex-direction:column;border-top:1px solid var(--side-line);padding-top:6px}
-.acesso-pe .side-tog{position:static;margin-top:6px}
-.acesso-pe a.ac{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:12px;border-radius:0;padding:10px 18px;color:#9cc2ff;font-size:.88rem;font-weight:600;text-decoration:none;position:relative;white-space:nowrap}
-.acesso-pe a.ac:hover{color:#fff;background:color-mix(in srgb,#fff 8%,var(--side))}
-.acesso-pe a.ac svg{flex:none}
-body.menu-rec .acesso-pe a.ac{justify-content:center!important;padding:11px 0}
-body.menu-rec .acesso-pe a.ac span{display:none}
-body.menu-rec .acesso-pe a.ac:hover::after{content:attr(data-t);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 24px rgba(8,17,31,.22);border-radius:8px;padding:7px 12px;font-weight:600;white-space:nowrap;z-index:60;pointer-events:none}
-body.menu-rec .side:has(.acesso-pe){overflow:visible}
-@media (max-width:900px){.acesso-pe{position:static;flex-direction:row;border-top:0;padding:0 8px 8px}.acesso-pe a.ac{padding:6px 10px}}</style>
+.side-pe a.ac{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:12px;border-radius:0;padding:10px 18px;color:#9cc2ff;font-size:.88rem;font-weight:600;text-decoration:none;position:relative;white-space:nowrap}
+.side-pe a.ac:hover{color:#fff;background:color-mix(in srgb,#fff 8%,var(--side))}
+.side-pe a.ac svg{flex:none}
+body.menu-rec .side-pe a.ac{justify-content:center!important;padding:11px 0}
+body.menu-rec .side-pe a.ac span{display:none}
+body.menu-rec .side-pe a.ac:hover::after{content:attr(data-t);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 24px rgba(8,17,31,.22);border-radius:8px;padding:7px 12px;font-weight:600;white-space:nowrap;z-index:60;pointer-events:none}
+@media (max-width:900px){.side-pe a.ac{display:inline-flex;padding:6px 12px}}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../acesso.js"></script>
 <script>
@@ -28,10 +25,10 @@ body.menu-rec .side:has(.acesso-pe){overflow:visible}
     var tog = document.getElementById('side-tog');
     if (tog && !document.getElementById('acesso-pe')) {
       var IC = function (d) { return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
-      var pe = document.createElement('div'); pe.className = 'acesso-pe'; pe.id = 'acesso-pe';
+      var pe = document.createElement('div'); pe.id = 'acesso-pe'; pe.style.display = 'contents';
       pe.innerHTML = '<a class="ac" href="../index.html" data-t="Voltar à tela de módulos">' + IC('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>') + '<span>Módulos</span></a>' +
         '<a class="ac" id="acesso-sair" href="../index.html?sair=1" data-t="Sair">' + IC('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/>') + '<span>Sair</span></a>';
-      tog.parentNode.insertBefore(pe, tog); pe.appendChild(tog);
+      tog.parentNode.insertBefore(pe, tog);
       document.getElementById('acesso-sair').addEventListener('click', function (ev) { ev.preventDefault(); acesso.sair(); });
     }
   });
@@ -663,6 +660,18 @@ body.menu-rec .side:has(.acesso-pe){overflow:visible}
   body:not(.menu-rec) .sec.fechada:has(a[aria-current="page"]) > .sec-h { color: #fff; box-shadow: inset 3px 0 0 #6ea2ff; }
   body.menu-rec .sec-chev { display: none; }
   .side .sec > .sec-h { padding-right: 10px; }
+  /* pé do menu: tema (como no portal fiscal) e recolher */
+  .side-pe { margin-top: auto; position: sticky; bottom: 0; z-index: 3; background: var(--side); display: flex; flex-direction: column; border-top: 1px solid var(--side-line); box-shadow: 0 -6px 12px -6px rgba(0,0,0,.45); }
+  .side-pe .side-tog { position: static; margin-top: 0; box-shadow: none; }
+  .tema-ctl { display: flex; flex-direction: column; gap: 5px; padding: 10px 14px 8px; }
+  .tema-ctl .lbl { color: var(--bar-muted); font-size: .66rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; padding-left: 4px; }
+  .tema-seg { display: flex; border: 1px solid var(--side-line); border-radius: 8px; overflow: hidden; }
+  .tema-seg button { flex: 1; padding: 6px 4px; font: 600 .78rem var(--f-body); color: var(--bar-muted); background: transparent; border: 0; cursor: pointer; }
+  .tema-seg button + button { border-left: 1px solid var(--side-line); }
+  .tema-seg button:hover { color: #fff; }
+  .tema-seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  body.menu-rec .tema-ctl { display: none; }
+  @media (max-width: 900px) { .side-pe { position: static; box-shadow: none; border-top: 0; } .tema-ctl { flex-direction: row; align-items: center; padding: 0 12px 8px; } .tema-seg { flex: 0 1 260px; } }
   /* menu no padrão do portal fiscal: seção com ícone e nome (sem número), opções recuadas abaixo */
   @media (min-width: 901px) {
     body:not(.menu-rec) .side-nav { gap: 6px; }
@@ -828,7 +837,10 @@ body.menu-rec .side:has(.acesso-pe){overflow:visible}
       <a href="https://claude.ai/artifact/Xt45LR44jWDACBzdSZ8MTg" target="_blank" rel="noopener">Manual da plataforma ↗</a></div>
     </div>
   </div>
+  <div class="side-pe" id="side-pe">
+  <div class="tema-ctl"><span class="lbl" id="tema-l">Tema</span><div class="tema-seg" role="group" aria-labelledby="tema-l" id="tema"><button type="button" data-t="auto" title="Segue o tema do computador ou celular">Automático</button><button type="button" data-t="light">Claro</button><button type="button" data-t="dark">Escuro</button></div></div>
   <button type="button" class="side-tog" id="side-tog" aria-expanded="true" aria-controls="side-nav" title="Recolher o menu"><span class="side-tog-i" aria-hidden="true">«</span><span class="side-tog-t">Recolher menu</span></button>
+  </div>
   </nav>
   <main class="main">
     <div>
@@ -4583,12 +4595,19 @@ body.menu-rec .side:has(.acesso-pe){overflow:visible}
   { const tg = $('side-tog'), aplicar = (rec) => { document.body.classList.toggle('menu-rec', rec); tg.setAttribute('aria-expanded', String(!rec)); tg.title = rec ? 'Abrir o menu' : 'Recolher o menu'; tg.querySelector('.side-tog-i').textContent = rec ? '»' : '«'; };
     let rec = false; try { rec = localStorage.getItem('prev27-menu') === 'rec'; } catch (e) {} aplicar(rec);
     const focoSec = () => {};
+    // tema: automático (segue o sistema), claro ou escuro; lembra a escolha neste navegador
+    { let tema = ''; try { tema = localStorage.getItem('plat-tema') || ''; } catch (e) {}
+      const aplicarTema = (t, mudar) => { if (mudar) { if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t); }
+        for (const b of document.querySelectorAll('#tema button')) b.setAttribute('aria-pressed', String(b.dataset.t === t)); };
+      aplicarTema(tema || 'auto', !!tema);
+      $('tema').addEventListener('click', (e) => { const b = e.target.closest('button[data-t]'); if (!b) return; tema = b.dataset.t; aplicarTema(tema, true); try { localStorage.setItem('plat-tema', tema); } catch (e) {} }); }
     // seções do menu: recolher e expandir, lembrando a escolha
-    let fechadas = []; try { fechadas = JSON.parse(localStorage.getItem('prev27-secs') || '[]'); } catch (e) {}
+    // por padrão todas as seções começam recolhidas; guarda só as que a pessoa abriu
+    let abertas = []; try { abertas = JSON.parse(localStorage.getItem('plat-secs-abertas') || '[]'); } catch (e) {}
     const secs = [...document.querySelectorAll('.side-nav .sec')];
-    const aplicarSecs = () => secs.forEach((sc) => { const h = sc.querySelector('.sec-h'), f = fechadas.includes(h.getAttribute('aria-label')); sc.classList.toggle('fechada', f); h.setAttribute('aria-expanded', String(!f)); });
+    const aplicarSecs = () => secs.forEach((sc) => { const h = sc.querySelector('.sec-h'), f = !abertas.includes(h.getAttribute('aria-label')); sc.classList.toggle('fechada', f); h.setAttribute('aria-expanded', String(!f)); });
     aplicarSecs();
-    const alternarSec = (h) => { if (document.body.classList.contains('menu-rec')) return; const n = h.getAttribute('aria-label'); fechadas = fechadas.includes(n) ? fechadas.filter((x) => x !== n) : [...fechadas, n]; aplicarSecs(); try { localStorage.setItem('prev27-secs', JSON.stringify(fechadas)); } catch (e) {} };
+    const alternarSec = (h) => { if (document.body.classList.contains('menu-rec')) return; const n = h.getAttribute('aria-label'); abertas = abertas.includes(n) ? abertas.filter((x) => x !== n) : [...abertas, n]; aplicarSecs(); try { localStorage.setItem('plat-secs-abertas', JSON.stringify(abertas)); } catch (e) {} };
     document.querySelector('.side-nav').addEventListener('click', (e) => { const h = e.target.closest('.sec-h'); if (h) alternarSec(h); });
     document.querySelector('.side-nav').addEventListener('keydown', (e) => { const h = e.target.closest('.sec-h'); if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); alternarSec(h); } });
     focoSec(rec);
