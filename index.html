@@ -151,9 +151,6 @@ header.top button:focus-visible{outline-color:var(--band-ink);outline-offset:-3p
 body.sem-acesso .wrap, body.sem-acesso aside, body.sem-acesso header { visibility: hidden; }
 .acesso-aviso { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 24px; text-align: center; font-size: 15px; color: var(--ink, #1b2a3a); background: var(--bg, #f2f5f9); z-index: 50; }
 .acesso-aviso a { color: inherit; font-weight: 600; }
-.acesso-bar { display: flex; gap: 6px; flex-wrap: wrap; padding: 6px 0 2px; }
-.acesso-bar a, .acesso-bar button { font: inherit; font-size: .74rem; color: inherit; opacity: .85; background: transparent; border: 1px solid rgba(255,255,255,.3); border-radius: 7px; padding: 3px 9px; cursor: pointer; text-decoration: none; }
-.acesso-bar a:hover, .acesso-bar button:hover { opacity: 1; background: rgba(255,255,255,.08); }
 
 /* ===== Versão clean: menos caixas, uma barra de filtros, cor só onde há informação ===== */
 .wrap{max-width:none;padding-inline:clamp(16px,2.5vw,40px);gap:28px}
@@ -1072,11 +1069,12 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
   const s = document.createElement('script'); s.textContent = document.getElementById('app').textContent; document.body.appendChild(s);
   // atalhos: voltar à tela de módulos e sair
   const tc = document.querySelector('.tema-ctl');
-  if (tc && !document.getElementById('acesso-bar')) {
-    const d = document.createElement('div'); d.id = 'acesso-bar'; d.className = 'acesso-bar';
-    d.innerHTML = '<a href="acesso/index.html">&#8617; Módulos</a><button type="button">Sair</button>';
-    d.querySelector('button').addEventListener('click', () => acesso.sair());
-    tc.insertAdjacentElement('afterend', d);
+  if (tc && !document.getElementById('acesso-mod')) {
+    const IC = (d) => '<svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+    tc.insertAdjacentHTML('afterend',
+      '<a class="ext" id="acesso-mod" href="acesso/index.html" data-t="Voltar à tela de módulos">' + IC('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>') + '<span>Módulos</span></a>' +
+      '<a class="ext" id="acesso-sair" href="acesso/index.html?sair=1" data-t="Sair">' + IC('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/>') + '<span>Sair</span></a>');
+    document.getElementById('acesso-sair').addEventListener('click', (ev) => { ev.preventDefault(); acesso.sair(); });
   }
 })();
 </script>
