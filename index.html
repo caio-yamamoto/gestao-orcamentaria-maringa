@@ -149,6 +149,8 @@ header.top button:focus-visible{outline-color:var(--band-ink);outline-offset:-3p
 #tamt th:first-child,#tamt td:first-child,#tamo th:first-child,#tamo td:first-child{min-width:190px}
 
 body.sem-acesso .wrap, body.sem-acesso aside, body.sem-acesso header { visibility: hidden; }
+.acesso-aviso { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 24px; text-align: center; font-size: 15px; color: var(--ink, #1b2a3a); background: var(--bg, #f2f5f9); z-index: 50; }
+.acesso-aviso a { color: inherit; font-weight: 600; }
 .acesso-bar { display: flex; gap: 6px; flex-wrap: wrap; padding: 6px 0 2px; }
 .acesso-bar a, .acesso-bar button { font: inherit; font-size: .74rem; color: inherit; opacity: .85; background: transparent; border: 1px solid rgba(255,255,255,.3); border-radius: 7px; padding: 3px 9px; cursor: pointer; text-decoration: none; }
 .acesso-bar a:hover, .acesso-bar button:hover { opacity: 1; background: rgba(255,255,255,.08); }
@@ -1053,17 +1055,19 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
 <script>
 /* portal com login: os dados vêm do Supabase (só para quem tem acesso ao módulo); o navegador guarda uma cópia e só baixa de novo quando há dados novos */
 (async function(){
-  const aviso = (t) => { const w = document.querySelector('.wrap') || document.body; w.insertAdjacentHTML('afterbegin', '<p class="note" style="padding:16px;color:var(--crit-ink)">' + t + '</p>'); };
+  // o aviso fica fora do portal (que continua escondido sem dados), numa caixa própria
+  const aviso = (t, e) => { if (e) console.error(e); const d = document.createElement('div'); d.className = 'acesso-aviso';
+    d.innerHTML = '<p></p><p><a href="acesso/index.html">&#8617; Voltar aos módulos</a></p>'; d.firstChild.textContent = t; document.body.appendChild(d); };
   await acesso.exigir('portal');
   const NOMES = ['receita.json', 'despesa.json', 'atualizacao.json', 'creditos.json', 'divida.json', 'superavit.json', 'interferencia.json', 'metas.json', 'limites.json'];
   const VAZIO = {};
   let T;
   try { T = await acesso.lerPortal(NOMES); }
-  catch (e) { aviso('Não foi possível carregar os dados agora. Verifique a conexão e recarregue a página.'); return; }
+  catch (e) { aviso('Não foi possível carregar os dados agora. Verifique a conexão e recarregue a página.', e); return; }
   if (!T['receita.json']) { aviso('Os dados do portal ainda não foram enviados. Peça à Diretoria de Orçamento para rodar o robô.'); return; }
   const P = (n) => JSON.parse(T[n] != null ? T[n] : (VAZIO[n] || '{"anos":{}}'));
   try { window.__PFD = { DATA: P('receita.json'), DESP: T['despesa.json'] ? P('despesa.json') : { anos: {} }, ATU: P('atualizacao.json'), CRED: P('creditos.json'), DIV: P('divida.json'), SUP: P('superavit.json'), INT: P('interferencia.json'), MET: P('metas.json'), LIM: P('limites.json') }; }
-  catch (e) { aviso('Não foi possível ler os dados. Recarregue a página.'); return; }
+  catch (e) { aviso('Não foi possível ler os dados. Recarregue a página.', e); return; }
   document.body.classList.remove('sem-acesso');
   const s = document.createElement('script'); s.textContent = document.getElementById('app').textContent; document.body.appendChild(s);
   // atalhos: voltar à tela de módulos e sair
