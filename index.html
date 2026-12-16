@@ -586,6 +586,17 @@ body.amp-on #ampbar{display:flex}
 .app.rec .side nav.tabs a,.app.rec .side-pe a.ext,.app.rec .side-tog{justify-content:center;padding:11px 0}
 .app.rec .side nav.tabs a>span,.app.rec .side-pe a.ext>span,.app.rec .side-tog>span{display:none}
 .app.rec .tog-ic{transform:rotate(180deg)}
+/* recolhido no mesmo padrão da Plataforma de Planejamento: faixa de 56px, ícones de 24px, item escolhido com o traço azul na altura toda e azul ao passar o mouse */
+.app.rec{--sidew:56px}
+.app.rec .side nav.tabs{padding:12px 0 0;gap:4px}
+.app.rec .side nav.tabs a{height:46px;padding:0;margin:0 6px;border-radius:8px}
+.app.rec .side nav.tabs a .ic{width:24px;height:24px}
+.app.rec .side nav.tabs a:hover,.app.rec .side nav.tabs a:focus-visible{background:var(--accent);color:#fff}
+.app.rec .side nav.tabs a:hover .ic-b,.app.rec .side nav.tabs a:focus-visible .ic-b{fill:var(--accent)}
+.app.rec .side nav.tabs a.on{background:transparent;color:#fff;box-shadow:inset 3px 0 0 #6ea2ff}
+.app.rec .side nav.tabs a.on:hover{background:var(--accent)}
+.app.rec .side nav.tabs a.on::before{display:none}
+.app.rec .side-top .mark{width:30px;height:30px;border-radius:7px}
 .app.rec .side [data-t]:hover::after,.app.rec .side [data-t]:focus-visible::after{content:attr(data-t);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 24px rgba(8,17,31,.22);border-radius:8px;padding:7px 12px;font:600 .86rem var(--body);white-space:nowrap;z-index:60;pointer-events:none}
 .app.rec .side-tog:hover::after{content:"Expandir menu"}
 /* barra do período, fixa no topo da área de trabalho */

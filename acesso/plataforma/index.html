@@ -17,7 +17,7 @@ body.menu-rec .side-pe a.ac:hover::after{content:attr(data-t);position:absolute;
 <script src="../acesso.js"></script>
 <script>
   // a página só aparece depois do login; os dados vêm do Supabase (nada de dados neste arquivo)
-  acesso.instalarClaude(["dados.json", "desp.json", "proj27.json", "prog27.json"]);
+  acesso.instalarClaude(["dados.json", "desp.json", "proj27.json", "prog27.json", "serie.json"]);
   document.documentElement.classList.add('com-acesso');
   var pronto = new Promise(function (ok) { if (document.readyState !== 'loading') ok(); else document.addEventListener('DOMContentLoaded', ok); });
   Promise.all([acesso.exigir('plataforma'), pronto]).then(function () {
@@ -660,6 +660,22 @@ body.menu-rec .side-pe a.ac:hover::after{content:attr(data-t);position:absolute;
   body:not(.menu-rec) .sec.fechada:has(a[aria-current="page"]) > .sec-h { color: #fff; box-shadow: inset 3px 0 0 #6ea2ff; }
   body.menu-rec .sec-chev { display: none; }
   .side .sec > .sec-h { padding-right: 10px; }
+  /* estimativa da receita: base escolhida pela equipe */
+  .est-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 18px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+  .est-c { display: flex; flex-direction: column; gap: 4px; }
+  .est-c label, .est-c .lbl-e { font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .est-c select, .est-c input { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg, var(--panel)); color: var(--ink); }
+  .est-c input { width: 7.5em; }
+  .est-info { flex: 1 1 340px; margin: 0; font-size: .84rem; color: var(--muted); line-height: 1.45; }
+  .est-info b { color: var(--ink); font-weight: 600; }
+  .est-msg { flex-basis: 100%; margin: 0; } .est-msg:empty { display: none; }
+  .loa-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .loa-f { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 10px; }
+  .loa-f input[type=search] { flex: 1 1 240px; font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+  table.loa-tab th { text-align: left; } table.loa-tab td.n, table.loa-tab th.n { text-align: right; white-space: nowrap; }
+  table.loa-tab td .mono { font-size: .8rem; color: var(--muted); }
+  table.loa-tab tfoot td { font-weight: 700; border-top: 2px solid var(--line); }
+  .dif-pos { color: var(--ok, #1d7a46); } .dif-neg { color: var(--crit, #b3261e); }
   /* pé do menu: tema (como no portal fiscal) e recolher */
   .side-pe { margin-top: auto; position: sticky; bottom: 0; z-index: 3; background: var(--side); display: flex; flex-direction: column; border-top: 1px solid var(--side-line); box-shadow: 0 -6px 12px -6px rgba(0,0,0,.45); }
   .side-pe .side-tog { position: static; margin-top: 0; box-shadow: none; }
@@ -809,7 +825,8 @@ body.menu-rec .side-pe a.ac:hover::after{content:attr(data-t);position:absolute;
   <div class="side-nav" id="side-nav">
     <div class="sec"><span class="sec-h" tabindex="0" role="button" aria-expanded="true" aria-label="Receita"><svg class="sec-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="15" height="10" rx="1.5"/><circle cx="9.5" cy="11" r="2.2"/><path d="M5 9v.01M14 13v.01"/><circle class="ic-b" cx="18.5" cy="16.5" r="4"/><path d="M18.5 14.6v3.8M16.6 16.5h3.8"/></svg><span class="sec-t">Receita</span><svg class="sec-chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span>
       <div class="sec-links" data-titulo="Receita">
-      <a href="#previsao" data-vista="prev" aria-current="page">Previsão 2027</a>
+      <a href="#previsao" data-vista="prev" aria-current="page">Estimativa da receita</a>
+      <a href="#receita-loa" data-vista="loa">Receita da LOA</a>
       <a href="https://claude.ai/artifact/D3YnAeCc5dwo6y5psC5zqs" target="_blank" rel="noopener">Arrecadação e métodos ↗</a></div>
     </div>
     <div class="sec"><span class="sec-h" tabindex="0" role="button" aria-expanded="true" aria-label="Despesa"><svg class="sec-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="15" height="10" rx="1.5"/><circle cx="9.5" cy="11" r="2.2"/><path d="M5 9v.01M14 13v.01"/><circle class="ic-b" cx="18.5" cy="16.5" r="4"/><path d="M16.6 16.5h3.8"/></svg><span class="sec-t">Despesa</span><svg class="sec-chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span>
@@ -844,10 +861,10 @@ body.menu-rec .side-pe a.ac:hover::after{content:attr(data-t);position:absolute;
   </nav>
   <main class="main">
     <div>
-      <div class="crumbs"><span>Planejamento</span><span id="crumb-mod">Receita</span><span id="crumb-fim">Previsão 2027</span></div>
+      <div class="crumbs"><span>Planejamento</span><span id="crumb-mod">Receita</span><span id="crumb-fim">Estimativa da receita</span></div>
       <div class="head">
         <div>
-          <h1 id="titulo">Previsão da Receita 2027</h1>
+          <h1 id="titulo">Estimativa da Receita 2027</h1>
           <p class="sub" id="premissas">Prefeitura de Maringá e Maringá Previdência. Carregando as receitas…</p>
           <p class="sub" id="sub-desp" hidden>Proposta para lançar no OXY · despesa executada até outubro/2026</p>
         </div>
@@ -861,10 +878,31 @@ body.menu-rec .side-pe a.ac:hover::after{content:attr(data-t);position:absolute;
     </div>
 
     <nav class="abas" id="abas-desp" aria-label="Telas da despesa" hidden><a href="#despesa" data-vista="desp-exec">Execução 2023–2026</a><a href="#pessoal" data-vista="desp-pes">Pessoal 2027</a><a href="#custeio" data-vista="desp-cust">Custeio 2027</a><a href="#minimos" data-vista="desp-min">Mínimos aplicados</a></nav>
-    <nav class="abas" id="abas-rec" aria-label="Telas da receita 2027"><a href="#previsao" data-vista="prev" aria-current="page">Previsão 2027</a><a href="#indicadores" data-vista="ind">Indicadores · RCL e mínimos</a><a href="#anexos" data-vista="evo">LOA e anexos</a></nav>
+    <nav class="abas" id="abas-rec" aria-label="Telas da receita"><a href="#previsao" data-vista="prev" aria-current="page">Estimativa</a><a href="#receita-loa" data-vista="loa">Receita da LOA</a><a href="#indicadores" data-vista="ind">Indicadores · RCL e mínimos</a><a href="#anexos" data-vista="evo">LOA e anexos</a></nav>
 
     <div class="banner warn" id="aviso" hidden></div>
 
+    <section class="est-bar" id="est-bar" aria-label="Base da estimativa" hidden>
+      <div class="est-c"><label for="est-mes">Arrecadação até</label><select id="est-mes"></select></div>
+      <div class="est-c"><label for="est-ipca">IPCA 2027 (%)</label><input id="est-ipca" type="number" step="0.01" min="-5" max="40" inputmode="decimal"></div>
+      <button class="btn quiet" id="est-focus" type="button">Usar o Focus</button>
+      <div class="est-c"><span class="lbl-e" id="est-vl">Valores digitados</span><div class="seg" role="group" aria-labelledby="est-vl" id="est-val"><button type="button" data-v="ign" title="Cada receita pelo método escolhido ou sugerido">Ignorar</button><button type="button" data-v="cons" title="Onde a equipe digitou o valor, vale o valor digitado">Considerar</button></div></div>
+      <p class="est-info" id="est-info"></p>
+      <p class="note est-msg" id="est-msg" role="status"></p>
+    </section>
+    <section class="panel" aria-label="Receita da LOA" id="sec-loa" hidden>
+      <div class="ph"><h2>Receita da LOA 2027</h2><span class="note" id="loa-nota"></span></div>
+      <div class="pb">
+        <div class="loa-nums" id="loa-nums"></div>
+        <div class="loa-f">
+          <div class="seg" role="group" aria-label="Entidade" id="loa-ent"><button type="button" data-e="CONS">Consolidado</button><button type="button" data-e="PMM">Prefeitura</button><button type="button" data-e="MGAPREV">Maringá Previdência</button></div>
+          <input type="search" id="loa-q" placeholder="Buscar código ou descrição" aria-label="Buscar receita">
+          <label class="chk"><input type="checkbox" id="loa-dif"> Só com diferença acima de 5%</label>
+        </div>
+        <div class="scroll"><table class="etab loa-tab"><thead><tr><th>Receita (natureza)</th><th class="n">LOA 2027</th><th class="n">Estimativa atual</th><th class="n">Diferença</th><th class="n">%</th></tr></thead><tbody id="loa-tb"></tbody><tfoot id="loa-tf"></tfoot></table></div>
+        <nav class="pager" id="loa-pager" aria-label="Páginas da receita da LOA"></nav>
+      </div>
+    </section>
     <section class="panel" aria-label="Resumo" id="sec-resumo">
       <div class="ph"><h2>Resumo</h2><span class="note">clique numa origem para filtrar a lista</span></div>
       <div class="pb"><div class="ents" id="ents"></div></div>
@@ -1195,7 +1233,7 @@ body.menu-rec .side-pe a.ac:hover::after{content:attr(data-t);position:absolute;
       if (sep.length) l.separado = sep;
     }
     // IPCA: realizado 2024 e 2025 (IBGE) e esperado 2026 e 2027 (Focus)
-    const ip = Object.assign({ 2024: 4.83, 2025: 4.26 }, Object.fromEntries(D.meta.ipca));
+    const ip = Object.assign({ 2024: 4.83, 2025: 4.26 }, Object.fromEntries(D0.ipca || D.meta.ipca));
     const fator = (ano) => { let f = 1; for (let a = ano + 1; a <= 2027; a++) f *= 1 + (ip[a] || 0) / 100; return f; };
     for (const l of linhas) {
       if (l.tipo === 'serie') {
@@ -1206,6 +1244,298 @@ body.menu-rec .side-pe a.ac:hover::after{content:attr(data-t);position:absolute;
       const o = orcado(l);
       l.m.orc26ipca = { v: o ? Math.round(o * (1 + (ip[2027] || 0) / 100)) : null, e24: null, e25: null, em: null };
     }
+    estMontar();
+  }
+  // ================= Estimativa da receita =================
+  // A tela de estimativa recalcula os métodos com o mês-base e o IPCA escolhidos (série mensal do OXY em serie.json).
+  // Os relatórios (anexos, equilíbrio, programação, despesa) continuam na base que formou a LOA (dados.json).
+  // Estimativa da receita: os mesmos métodos das funções planejamento.projetar_metodos_receita (por natureza, sem fonte)
+  // e planejamento.projetar_metodos (por grupo), mais os erros das views consulta.erro_metodos_natureza e consulta.erro_metodos,
+  // calculados no navegador para qualquer mês-base e IPCA.
+  //
+  // S (serie.json): { ano, meses: {ENT: último mês fechado}, ipca: [[ano, 'realizado'|'esperado', valor %, 'AAAA-MM-DD']],
+  //   N: [[ent, grupo, natureza, {ano: [12 valores sem a fonte NI]}]], G: [[ent, grupo, {ano: [12 valores com a fonte NI]}]] }
+  const EST_METODOS = ['ipca', 'ipca_meio_cresc_real', 'ipca_cresc_real', 'tendencia', 'cresc_nominal_3a', 'cresc_ano_corrente', 'combinacao'];
+
+  // soma em centavos (como o numeric do banco), sem o ruído do ponto flutuante
+  function estSoma(arr, ate) { let s = 0; if (!arr) return 0; const n = ate == null ? 12 : ate; for (let i = 0; i < n; i++) s += Math.round((arr[i] || 0) * 100); return s / 100; }
+  function estR(x, d) { if (x == null || !isFinite(x)) return null; const f = Math.pow(10, d); return Math.round(x * f) / f; }
+  // como least(greatest(x, a), b) do Postgres, que ignora nulos: sem valor, fica o limite de baixo
+  const estClamp = (x, a, b) => (x == null || !isFinite(x) ? a : Math.min(Math.max(x, a), b));
+  const estMedia = (a) => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+  function estRegr(pts) { // regr_slope / regr_intercept de ln(v) em ano
+    const n = pts.length; if (n < 2) return null;
+    let sx = 0, sy = 0, sxx = 0, sxy = 0; for (const [x, y] of pts) { sx += x; sy += y; sxx += x * x; sxy += x * y; }
+    const d = n * sxx - sx * sx; if (!d) return null; const b = (n * sxy - sx * sy) / d; return { b, c: (sy - b * sx) / n, n };
+  }
+
+  // IPCA realizado e esperado (o esperado é o do Focus mais recente até 31/12 do ano-base, como no banco)
+  function estIpca(S) {
+    const real = {}, esp = [];
+    for (const [ano, tipo, v, data] of S.ipca) { if (tipo === 'realizado') real[ano] = v / 100; else esp.push([ano, v / 100, data]); }
+    const prox = (anoBase, ano) => { const c = esp.filter((x) => x[0] === ano && x[2] <= anoBase + '-12-31').sort((a, b) => (a[2] < b[2] ? 1 : -1)); return c.length ? c[0][1] : (real[ano] ?? null); };
+    const defl = (anoBase) => { let d = 1; for (let a = anoBase - 3; a <= anoBase - 1; a++) if (real[a] != null) d *= 1 + real[a]; return d; };
+    return { real, prox, defl };
+  }
+
+  // por natureza (projetar_metodos_receita com p_por_fonte = false)
+  function estReceita(S, anoBase, mes, ipcaProx) {
+    const I = estIpca(S), ip = ipcaProx != null ? ipcaProx : I.prox(anoBase, anoBase + 1), d = I.defl(anoBase);
+    const anos = []; for (let a = anoBase - 5; a <= anoBase; a++) anos.push(a);
+    const A = new Map(), AG = new Map(); // natureza -> ano -> {v, va}; grupo -> ano -> {v, va}
+    for (const [ent, grupo, nat, ser] of S.N) {
+      const m = mes[ent]; if (m == null) continue;
+      const k = ent + '~' + nat, porAno = {};
+      for (const a of anos) { const s = ser[a]; if (!s) continue; porAno[a] = { v: estSoma(s), va: estSoma(s, m) };
+        const gk = ent + '~' + grupo; if (!AG.has(gk)) AG.set(gk, {}); const g = AG.get(gk); g[a] = g[a] || { v: 0, va: 0 }; g[a].v += porAno[a].v; g[a].va += porAno[a].va; }
+      A.set(k, { ent, grupo, nat, a: porAno });
+    }
+    const grp = new Map();
+    for (const [gk, g] of AG) {
+      const parts = []; for (let a = anoBase - 3; a <= anoBase - 1; a++) if (g[a] && g[a].v > 0) parts.push(g[a].va / g[a].v);
+      const g0 = g[anoBase], g1 = g[anoBase - 1], g4 = g[anoBase - 4];
+      grp.set(gk, { part: estMedia(parts),
+        g: g1 && g4 && g1.v && g4.v * d ? Math.pow(g1.v / (g4.v * d), 1 / 3) - 1 : null,
+        gn: g1 && g4 && g1.v && g4.v ? Math.pow(g1.v / g4.v, 1 / 3) - 1 : null,
+        cur: g0 && g1 && g1.va ? g0.va / g1.va - 1 : null });
+    }
+    const out = new Map();
+    for (const [k, x] of A) {
+      const v0 = x.a[anoBase], v1a = x.a[anoBase - 1];
+      if (!((v0 && v0.v !== 0) || (v1a && v1a.v !== 0))) continue; // chaves: valor no ano-base ou no anterior
+      const G = grp.get(x.ent + '~' + x.grupo) || {};
+      const vAte = v0 ? v0.va : 0, v1 = v1a ? v1a.v : null, v1Ate = v1a ? v1a.va : null, v4 = x.a[anoBase - 4] ? x.a[anoBase - 4].v : null;
+      const parts = []; let pos = 0;
+      for (let a = anoBase - 3; a <= anoBase - 1; a++) { const y = x.a[a]; if (y && y.v > 0) parts.push(y.va / y.v); }
+      for (let a = anoBase - 4; a <= anoBase - 1; a++) { const y = x.a[a]; if (y && y.v > 0) pos++; }
+      const partL = estMedia(parts), part = partL != null ? partL : G.part;
+      const r = Math.max(part != null && part > 0.05 ? vAte / part : (v1 || 0), vAte);
+      const pr = partL != null && pos === 4;
+      const gr = estClamp(pr && v4 > 0 && v1 > 0 ? Math.pow(v1 / (v4 * d), 1 / 3) - 1 : G.g, -0.3, 0.3);
+      const gnr = estClamp(pr && v4 > 0 && v1 > 0 ? Math.pow(v1 / v4, 1 / 3) - 1 : G.gn, -0.3, 0.3);
+      const curr = estClamp(pr && v1Ate > 0 && vAte > 0 ? vAte / v1Ate - 1 : G.cur, -0.5, 0.5);
+      const pts = []; for (let a = anoBase - 4; a <= anoBase - 1; a++) { const y = x.a[a]; if (y && y.v > 0) pts.push([a, Math.log(y.v)]); }
+      if (r > 0) pts.push([anoBase, Math.log(r)]);
+      const t = estRegr(pts);
+      const tv = t && t.n === 5 ? estClamp(Math.exp(t.c + t.b * (anoBase + 1)), r * 0.5, r * 1.5) : null;
+      const nz = (v) => (v == null || !isFinite(v) ? 0 : v);
+      const v = { ipca: r * (1 + ip), ipca_meio_cresc_real: r * (1 + ip) * (1 + nz(gr) / 2), ipca_cresc_real: r * (1 + ip) * (1 + nz(gr)),
+        tendencia: tv, cresc_nominal_3a: r * (1 + nz(gnr)), cresc_ano_corrente: r * (1 + nz(curr)) };
+      v.combinacao = tv == null ? null : (v.ipca + v.ipca_meio_cresc_real + tv) / 3;
+      for (const m of EST_METODOS) v[m] = estR(v[m], 2);
+      out.set(k, { ent: x.ent, grupo: x.grupo, nat: x.nat, r: estR(r, 2), vAte, base: pr ? 'receita' : 'grupo', v });
+    }
+    return out;
+  }
+
+  // por grupo (projetar_metodos): só o primeiro ano projetado, que é o usado nos erros
+  function estGrupo(S, anoBase, mes) {
+    const I = estIpca(S), inf = 1 + (I.prox(anoBase, anoBase + 1) ?? 0), d = I.defl(anoBase), out = new Map();
+    for (const [ent, grupo, ser] of S.G) {
+      const m = mes[ent]; if (m == null) continue;
+      const an = {}; for (let a = anoBase - 5; a <= anoBase; a++) if (ser[a]) an[a] = { v: estSoma(ser[a]), va: estSoma(ser[a], m) };
+      const a0 = an[anoBase]; if (!a0) continue;
+      const ps = []; for (let a = anoBase - 3; a <= anoBase - 1; a++) if (an[a] && an[a].v) ps.push(an[a].va / an[a].v);
+      const pm = estMedia(ps), r = pm ? a0.va / pm : null, a1 = an[anoBase - 1], a4 = an[anoBase - 4];
+      const cur = a1 && a1.va ? a0.va / a1.va - 1 : null;
+      const g = a1 && a4 && a1.v && a4.v * d ? Math.pow(a1.v / (a4.v * d), 1 / 3) - 1 : null, gn = a1 && a4 && a1.v && a4.v ? Math.pow(a1.v / a4.v, 1 / 3) - 1 : null;
+      const pts = []; for (let a = anoBase - 4; a <= anoBase - 1; a++) if (an[a] && an[a].v > 0) pts.push([a, Math.log(an[a].v)]);
+      if (r > 0) pts.push([anoBase, Math.log(r)]);
+      const t = estRegr(pts), tv = t && t.n === 5 ? Math.exp(t.c + t.b * (anoBase + 1)) : null;
+      const v = r == null ? {} : { ipca: r * inf, ipca_meio_cresc_real: g == null ? null : r * inf * (1 + g / 2), ipca_cresc_real: g == null ? null : r * inf * (1 + g),
+        tendencia: tv, cresc_nominal_3a: gn == null ? null : r * (1 + gn), cresc_ano_corrente: cur == null ? null : r * (1 + cur) };
+      if (r != null) v.combinacao = tv == null || g == null ? null : (v.ipca + v.ipca_meio_cresc_real + tv) / 3;
+      for (const k of EST_METODOS) v[k] = estR(v[k], 2);
+      out.set(ent + '~' + grupo, { r: estR(r, 2), v });
+    }
+    return out;
+  }
+
+  // erros: o método aplicado em anos passados (base 2 e 1 anos antes) com o mesmo mês-base, frente ao realizado
+  function estErros(S, anoBase, mes) {
+    const realN = new Map(), realG = new Map();
+    for (const [ent, , nat, ser] of S.N) for (const a of [anoBase - 2, anoBase - 1]) if (ser[a]) realN.set(ent + '~' + nat + '~' + a, estSoma(ser[a]));
+    for (const [ent, grupo, ser] of S.G) for (const a of [anoBase - 2, anoBase - 1]) if (ser[a]) realG.set(ent + '~' + grupo + '~' + a, estSoma(ser[a]));
+    const nat = new Map(), grp = new Map();
+    const b1 = estReceita(S, anoBase - 3, mes), b2 = estReceita(S, anoBase - 2, mes);
+    const keys = new Set([...b1.keys(), ...b2.keys()]);
+    for (const k of keys) {
+      const e = {};
+      for (const m of EST_METODOS) {
+        const f = (B, alvo) => { const x = B.get(k); if (!x || x.base !== 'receita') return null; const rv = realN.get(k + '~' + alvo); if (!(rv > 0) || x.v[m] == null) return null; return x.v[m] / rv - 1; };
+        const e24 = f(b1, anoBase - 2), e25 = f(b2, anoBase - 1);
+        // max(...) filter: sem valor vira nulo; o erro só existe com os dois anos
+        if (e24 != null && e25 != null) e[m] = [estR(e24, 4), estR(e25, 4), estR((Math.abs(e24) + Math.abs(e25)) / 2, 4)];
+      }
+      if (Object.keys(e).length) nat.set(k, e);
+    }
+    const g1 = estGrupo(S, anoBase - 3, mes), g2 = estGrupo(S, anoBase - 2, mes);
+    for (const k of new Set([...g1.keys(), ...g2.keys()])) {
+      const e = {};
+      for (const m of EST_METODOS) {
+        const f = (B, alvo) => { const x = B.get(k); if (!x || x.v[m] == null) return null; const rv = realG.get(k + '~' + alvo); return rv ? x.v[m] / rv - 1 : null; };
+        const e24 = f(g1, anoBase - 2), e25 = f(g2, anoBase - 1);
+        e[m] = [estR(e24, 4), estR(e25, 4), e24 == null || e25 == null ? null : estR((Math.abs(e24) + Math.abs(e25)) / 2, 4)];
+      }
+      grp.set(k, e);
+    }
+    return { nat, grp };
+  }
+
+  // linhas no formato da previsão: valor, erro do ano -2, erro do ano -1 e erro médio por método (natureza; se não houver, o do grupo)
+  function estimarReceita(S, anoBase, mes, ipcaProx) {
+    const P = estReceita(S, anoBase, mes, ipcaProx), E = estErros(S, anoBase, mes), out = new Map();
+    for (const [k, x] of P) {
+      const en = E.nat.get(k), eg = E.grp.get(x.ent + '~' + x.grupo) || {}, temN = !!en;
+      out.set(k, { ent: x.ent, grupo: x.grupo, nat: x.nat, base: x.base, vAte: x.vAte, r: x.r, erroDe: temN ? 'receita' : 'grupo',
+        m: EST_METODOS.map((m) => { const e = (temN ? (en[m] || [null, null, null]) : null); const g = eg[m] || [null, null, null];
+          // como o COALESCE do banco: por método, o da natureza; se faltar, o do grupo
+          const ee = e && e[0] != null ? e : g; return [x.v[m], ee[0], ee[1], ee[2]]; }) });
+    }
+    out.grupos = E.grp; return out;
+  }
+
+  let SER = null, EST_MAP = null, EST_GE = null;
+  const EST = { ativo: false, mes: null, ipca: null, cfg: null, local: false, semValores: true };
+  const D0 = {};   // base original do dados.json (a que formou a LOA)
+  const MES_EXT = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  // mês fechado: o relatório do mês entrou no banco depois do fim do mês
+  function estFechado(ent) {
+    const r = (SER.receb && SER.receb[ent]) || {}; let f = 0;
+    for (let m = 1; m <= (SER.meses[ent] || 0); m++) { const fim = m === 12 ? (SER.ano + 1) + '-01-01' : SER.ano + '-' + String(m + 1).padStart(2, '0') + '-01'; if (r[m] && r[m] >= fim) f = m; }
+    return f;
+  }
+  const estEnts = () => Object.keys(SER.meses);
+  const estUlt = () => Math.max(...estEnts().map((e) => SER.meses[e]));
+  const estFech = () => Math.min(...estEnts().map(estFechado));
+  function estFocus() { // IPCA do ano seguinte no Focus mais recente
+    const c = SER.ipca.filter((x) => x[1] === 'esperado' && x[0] === SER.ano + 1).sort((a, b) => (a[3] < b[3] ? 1 : -1))[0];
+    return c ? { v: c[2], data: c[3].split('-').reverse().join('/') } : null;
+  }
+  function estCalcular() {
+    if (!SER) return;
+    const fo = estFocus(), c = EST.cfg || {};
+    EST.mes = Math.min(+c.mes || estFech() || estUlt(), estUlt()); EST.ipca = c.ipca != null && isFinite(+c.ipca) ? +c.ipca : (fo ? fo.v : 0); EST.semValores = c.valores !== 'considerar';
+    const mes = {}; for (const e of estEnts()) mes[e] = Math.min(EST.mes, SER.meses[e]);
+    EST_MAP = estimarReceita(SER, SER.ano, mes, EST.ipca / 100); EST_GE = Object.fromEntries(EST_MAP.grupos);
+  }
+  function estMontar() {   // no fim de montarLinhas: guarda a base e prepara os valores da estimativa
+    let ipE = null;
+    if (EST_MAP) { const fo26 = SER.ipca.filter((x) => x[1] === 'esperado' && x[0] === SER.ano).sort((a, b) => (a[3] < b[3] ? 1 : -1))[0];
+      ipE = Object.assign({ 2024: 4.83, 2025: 4.26 }, Object.fromEntries(D0.ipca || D.meta.ipca), fo26 ? { [SER.ano]: fo26[2] } : {}, { [SER.ano + 1]: EST.ipca }); }
+    const fator = (ano) => { let f = 1; for (let a = ano + 1; a <= 2027; a++) f *= 1 + (ipE[a] || 0) / 100; return f; };
+    for (const l of linhas) {
+      l.B = { m: l.m, ac26: l.ac26, r26: l.r26, base: l.base, erroDe: l.erroDe }; l.E = null;
+      if (!EST_MAP) continue;
+      const m = Object.assign({}, l.m), o = orcado(l);
+      m.orc26ipca = { v: o ? Math.round(o * (1 + (ipE[2027] || 0) / 100)) : null, e24: null, e25: null, em: null };
+      if (l.tipo !== 'serie') { l.E = { m, ac26: l.ac26, r26: l.r26, base: l.base, erroDe: l.erroDe }; continue; }
+      const x = EST_MAP.get(l.ent + '~' + l.nat); if (!x) continue;
+      EST_METODOS.forEach((id, i) => { m[id] = { v: x.m[i][0], e24: x.m[i][1], e25: x.m[i][2], em: x.m[i][3] }; });
+      const anos = [[2023, l.v23], [2024, l.v24], [2025, l.v25]];
+      m.media3 = { v: anos.some(([, v]) => (v || 0) > 0) ? Math.round(anos.reduce((s2, [a, v]) => s2 + (v || 0) * fator(a), 0) / 3) : null, e24: null, e25: null, em: null };
+      l.E = { m, ac26: x.vAte || (l.B.ac26 == null ? null : 0), r26: l.antiga ? null : x.r, base: x.base, erroDe: x.erroDe };
+    }
+    estModo(EST.ativo);
+  }
+  function estModo(on) {
+    if (!D0.ipca) return;
+    EST.ativo = !!on && !!EST_MAP;
+    for (const l of linhas) { const s2 = EST.ativo && l.E ? l.E : l.B; if (!s2) continue; l.m = s2.m; l.ac26 = s2.ac26; l.r26 = s2.r26; l.base = s2.base; l.erroDe = s2.erroDe; }
+    const fo = SER && estFocus();
+    D.ge = EST.ativo ? EST_GE : D0.ge; D.meta.mes_base = EST.ativo ? EST.mes : D0.mes;
+    D.meta.ipca = EST.ativo ? D0.ipca.map(([a, v]) => [a, a === SER.ano + 1 ? EST.ipca : v]) : D0.ipca;
+    D.meta.focus = EST.ativo ? (fo && Math.abs(fo.v - EST.ipca) < 1e-9 ? fo.data : 'valor informado pela equipe') : D0.focus;
+    recVer++;
+  }
+  function estTextos() {
+    if (!SER) return;
+    const fo = estFocus(), ult = estUlt(), fech = estFech();
+    $('est-mes').innerHTML = Array.from({ length: ult }, (_, i) => i + 1).map((m) => `<option value="${m}"${m === EST.mes ? ' selected' : ''}>${MES_EXT[m - 1]}/${SER.ano}${m > fech ? ' (incompleto)' : ''}</option>`).join('');
+    if (document.activeElement !== $('est-ipca')) $('est-ipca').value = String(EST.ipca);
+    $('est-focus').hidden = !fo || Math.abs(fo.v - EST.ipca) < 1e-9;
+    for (const b of document.querySelectorAll('#est-val button')) b.setAttribute('aria-pressed', String((b.dataset.v === 'ign') === EST.semValores));
+    if (fo) $('est-focus').textContent = `Usar o Focus (${String(fo.v).replace('.', ',')}%)`;
+    const ipT = String(EST.ipca).replace('.', ',');
+    $('premissas').textContent = `Prefeitura e Maringá Previdência · arrecadação até ${MES_EXT[EST.mes - 1]}/${SER.ano} · IPCA ${SER.ano + 1} de ${ipT}%` + (fo && Math.abs(fo.v - EST.ipca) < 1e-9 ? ` (Focus de ${fo.data})` : ' (informado pela equipe)');
+    $('est-info').innerHTML = `Métodos recalculados com a arrecadação do OXY até <b>${MES_EXT[EST.mes - 1]}/${SER.ano}</b> e IPCA ${SER.ano + 1} de <b>${ipT}%</b>` +
+      (fo && Math.abs(fo.v - EST.ipca) < 1e-9 ? ` (Focus de ${fo.data})` : ' (informado pela equipe)') + '. ' +
+      (EST.semValores ? 'Os valores digitados pela equipe ficam de fora: cada receita vale o método escolhido ou o sugerido. ' : '') +
+      (EST.mes > fech ? `<b>${MES_EXT[EST.mes - 1][0].toUpperCase() + MES_EXT[EST.mes - 1].slice(1)} ainda estava em aberto quando o relatório foi carregado.</b> ` : '') +
+      `A LOA ${SER.ano + 1} e os relatórios usam a base de ${MES_EXT[D0.mes - 1]}/${SER.ano} e IPCA de ${String((D0.ipca.find((x) => x[0] === SER.ano + 1) || [0, ''])[1]).replace('.', ',')}%.` +
+      (EST.local ? ' <b>Base só nesta tela, para você</b> (não foi gravada para a equipe).' : '');
+  }
+  function estAplicar(cfg, local) {
+    EST.cfg = cfg; EST.local = !!local; estCalcular(); montarLinhas(); estTextos();
+    if (vista() === 'prev') { tudo(); redesenhar(); }
+  }
+  async function estGravar(mes, ipca, valores) {
+    const novo = { mes, ipca, valores: valores || (EST.semValores ? 'ignorar' : 'considerar') }; $('est-msg').textContent = '';
+    if (!db || !podeEscrever) { estAplicar(novo, true); return; }
+    try { await db.collection('config').doc('estimativa').set(novo); estAplicar(novo, false); }
+    catch (e) { estAplicar(novo, true); $('est-msg').textContent = 'Só a equipe grava a base da estimativa para todos; a escolha vale só para você nesta tela.'; }
+  }
+  function ligarEst() {
+    $('est-mes').addEventListener('change', () => estGravar(+$('est-mes').value, EST.ipca));
+    $('est-ipca').addEventListener('change', () => { const v = parseFloat(String($('est-ipca').value).replace(',', '.')); if (!isFinite(v) || v < -5 || v > 40) { $('est-ipca').value = String(EST.ipca); $('est-msg').textContent = 'Informe o IPCA em %, por exemplo 5,32.'; return; } estGravar(EST.mes, Math.round(v * 100) / 100); });
+    $('est-focus').addEventListener('click', () => { const fo = estFocus(); if (fo) estGravar(EST.mes, fo.v); });
+    $('est-val').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) estGravar(EST.mes, EST.ipca, b.dataset.v === 'ign' ? 'ignorar' : 'considerar'); });
+  }
+
+  // ================= Receita da LOA =================
+  const loa = { ent: 'CONS', q: '', dif: false, pag: 1, porPag: 25 };
+  try { Object.assign(loa, JSON.parse(localStorage.getItem('plat-loarec') || '{}'), { pag: 1 }); } catch (e) {}
+  const guardarLoa = () => { try { localStorage.setItem('plat-loarec', JSON.stringify({ ent: loa.ent, dif: loa.dif, porPag: loa.porPag })); } catch (e) {} };
+  function estPorNat() {   // estimativa atual (líquida das deduções) por entidade e natureza
+    const M = new Map(); estModo(true);
+    try {
+      for (const l of linhas) {
+        if (!ENT_COD[l.ent]) continue; const r = resolver(l); if (r.sit === 'oc' || !r.valor) continue;
+        const n = String(l.nat).replace(/\D/g, '').padEnd(18, '0').slice(0, 18); if (!NOMES_PREV[n]) NOMES_PREV[n] = descNat(l.nat, l.ent);
+        const partes = reparticao(l).partes || [];
+        const v = partes.length ? porFonte(l, r.valor, partes).reduce((a, y) => a + (y.liq || 0), 0) : r.valor;
+        const k = l.ent + '|' + n; M.set(k, (M.get(k) || 0) + v);
+      }
+    } finally { estModo(vista() === 'prev'); }
+    return M;
+  }
+  async function desenharLoaRec() {
+    if (!PG) { $('loa-tb').innerHTML = '<tr><td colspan="5" class="empty">Carregando a LOA…</td></tr>'; try { await carregarPg(); } catch (e) { $('loa-tb').innerHTML = '<tr><td colspan="5" class="empty">Não foi possível carregar a LOA. Recarregue a página.</td></tr>'; return; } }
+    if (vista() !== 'loa') return;
+    const E = estPorNat(), L = new Map();
+    for (const [e, n, , v] of PG.rec) { const k = e + '|' + n; L.set(k, (L.get(k) || 0) + v); }
+    const linhasL = [...new Set([...L.keys(), ...E.keys()])].map((k) => { const [e, n] = k.split('|'); return { e, n, loa: L.get(k) || 0, est: E.get(k) || 0 }; });
+    const daEnt = (x) => loa.ent === 'CONS' || x.e === loa.ent;
+    const tot = (f) => linhasL.filter(f).reduce((a, x) => ({ loa: a.loa + x.loa, est: a.est + x.est }), { loa: 0, est: 0 });
+    const tc = tot(() => true), tp = tot((x) => x.e === 'PMM'), tm = tot((x) => x.e === 'MGAPREV');
+    const pct = (a, b) => (b ? ((a / b - 1) * 100).toFixed(1).replace('.', ',') + '%' : '—');
+    const card = (t, x) => `<div class="d27-num"><div class="l">${t}</div><div class="v">${fmtMi(x.loa)}</div><div class="s">estimativa atual ${fmtMi(x.est)} (${x.est >= x.loa ? '+' : ''}${pct(x.est, x.loa)})</div></div>`;
+    $('loa-nums').innerHTML = card('LOA 2027 · consolidado', tc) + card('Prefeitura', tp) + card('Maringá Previdência', tm);
+    $('loa-nota').textContent = SER ? `estimativa com arrecadação até ${MES_EXT[EST.mes - 1]}/${SER.ano} e IPCA de ${String(EST.ipca).replace('.', ',')}%` : '';
+    for (const b of document.querySelectorAll('#loa-ent button')) b.setAttribute('aria-pressed', String(b.dataset.e === loa.ent));
+    $('loa-dif').checked = loa.dif;
+    const sa = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const q = sa(loa.q).trim(), fmtN = (n) => n.replace(/^(\d)(\d)(\d)(\d)(\d\d)(\d)(\d)(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)$/, '$1.$2.$3.$4.$5.$6.$7.$8.$9.$10.$11.$12');
+    const F = linhasL.filter((x) => daEnt(x) && (!q || sa(x.n + ' ' + fmtN(x.n) + ' ' + nomeNatPg(x.n)).includes(q)) && (!loa.dif || Math.abs(x.est - x.loa) > Math.max(0.05 * Math.abs(x.loa), 1)))
+      .sort((a, b) => (a.n < b.n ? -1 : a.n > b.n ? 1 : a.e < b.e ? -1 : 1));
+    const pags = Math.max(1, Math.ceil(F.length / loa.porPag)); loa.pag = Math.min(Math.max(1, loa.pag), pags);
+    const P = F.slice((loa.pag - 1) * loa.porPag, loa.pag * loa.porPag);
+    const ENTN = { PMM: 'Prefeitura', MGAPREV: 'Maringá Previdência' };
+    $('loa-tb').innerHTML = P.length ? P.map((x) => { const d = x.est - x.loa; return `<tr><td><span class="mono">${fmtN(x.n)}</span> ${esc(nomeNatPg(x.n) || '')}${loa.ent === 'CONS' ? ` <span class="mono">· ${ENTN[x.e] || x.e}</span>` : ''}</td><td class="n">${fmtMi(x.loa)}</td><td class="n">${fmtMi(x.est)}</td><td class="n ${d > 0.5 ? 'dif-pos' : d < -0.5 ? 'dif-neg' : ''}">${d > 0.5 ? '+' : ''}${fmtMi(d)}</td><td class="n">${pct(x.est, x.loa)}</td></tr>`; }).join('')
+      : '<tr><td colspan="5" class="empty">Nenhuma receita com esses filtros.</td></tr>';
+    const tf = F.reduce((a, x) => ({ loa: a.loa + x.loa, est: a.est + x.est }), { loa: 0, est: 0 });
+    $('loa-tf').innerHTML = `<tr><td>Total ${F.length === linhasL.filter(daEnt).length ? '' : 'filtrado '}(${F.length} receitas)</td><td class="n">${fmtMi(tf.loa)}</td><td class="n">${fmtMi(tf.est)}</td><td class="n">${tf.est - tf.loa > 0.5 ? '+' : ''}${fmtMi(tf.est - tf.loa)}</td><td class="n">${pct(tf.est, tf.loa)}</td></tr>`;
+    const btn = (p2, t, r, d) => `<button type="button" data-lp="${p2}" aria-label="${r}"${d ? ' disabled' : ''}>${t}</button>`;
+    const nums = []; for (let i = Math.max(1, loa.pag - 3); i <= Math.min(pags, Math.max(1, loa.pag - 3) + 6); i++) nums.push(i);
+    $('loa-pager').hidden = F.length <= 10;
+    $('loa-pager').innerHTML = `<div class="grp"><label for="loa-porpag">Mostrar</label><select id="loa-porpag">${[10, 25, 50, 100].map((v) => `<option${v === loa.porPag ? ' selected' : ''}>${v}</option>`).join('')}</select><span>itens</span></div><div class="grp">${btn(1, '|‹', 'Primeira página', loa.pag === 1)}${btn(loa.pag - 1, '‹', 'Página anterior', loa.pag === 1)}${nums.map((i) => `<button type="button" data-lp="${i}"${i === loa.pag ? ' aria-current="page"' : ''}>${i}</button>`).join('')}${btn(loa.pag + 1, '›', 'Próxima página', loa.pag === pags)}${btn(pags, '›|', 'Última página', loa.pag === pags)}</div>`;
+  }
+  function ligarLoaRec() {
+    $('loa-ent').addEventListener('click', (e) => { const b = e.target.closest('button[data-e]'); if (!b) return; loa.ent = b.dataset.e; loa.pag = 1; guardarLoa(); desenharLoaRec(); });
+    let tq = null; $('loa-q').addEventListener('input', (e) => { clearTimeout(tq); tq = setTimeout(() => { loa.q = e.target.value; loa.pag = 1; desenharLoaRec(); }, 200); });
+    $('loa-dif').addEventListener('change', (e) => { loa.dif = e.target.checked; loa.pag = 1; guardarLoa(); desenharLoaRec(); });
+    $('loa-pager').addEventListener('click', (e) => { const b = e.target.closest('button[data-lp]'); if (!b || b.disabled) return; loa.pag = Number(b.dataset.lp); desenharLoaRec(); });
+    $('loa-pager').addEventListener('change', (e) => { if (e.target.id === 'loa-porpag') { loa.porPag = Number(e.target.value); loa.pag = 1; guardarLoa(); desenharLoaRec(); } });
   }
   // repartição em uso: a lançada na página; senão a padrão (arrecadação por fonte de 2026; sem ela, a de 2025)
   function reparticao(l) {
@@ -1248,7 +1578,8 @@ body.menu-rec .side-pe a.ac:hover::after{content:attr(data-t);position:absolute;
     if (l.tipo === 'nova') return { sit: 'nova', valor: l.nova.valor, rot: 'Incluída', por: l.nova.por, em: l.nova.em, just: l.nova.justificativa };
     const d = lanc.get(l.k);
     if (d && d.tipo === 'excluir') return { sit: 'exc', valor: null, rot: 'Não orçada', por: d.por, em: d.em, just: d.justificativa };
-    if (d) {
+    // na estimativa, a equipe pode deixar de lado os valores digitados e ver só o que os métodos dão
+    if (d && !(d.tipo === 'valor' && EST.ativo && EST.semValores)) {
       if (d.tipo === 'valor') return { sit: 'val', valor: d.valor, rot: 'Valor próprio', por: d.por, em: d.em, just: d.justificativa };
       const x = l.m[d.metodo];
       if (x && x.v != null) return { sit: 'esc', valor: x.v, metodo: d.metodo, rot: 'Escolhido', por: d.por, em: d.em, just: d.justificativa };
@@ -4379,25 +4710,28 @@ body.menu-rec .side-pe a.ac:hover::after{content:attr(data-t);position:absolute;
   }
 
   // telas na mesma página: a previsão (resumo e lista), os indicadores, os anexos e a despesa; o endereço guarda a tela
-  const vista = () => ['#despesa', '#pessoal', '#custeio', '#minimos', '#execucao', '#analise', '#relatorio', '#equilibrio', '#programacao'].includes(location.hash) ? 'desp' : location.hash === '#indicadores' ? 'ind' : (location.hash === '#anexos' || location.hash === '#evolucao' || location.hash === '#anexo-ii' || location.hash === '#anexo-i') ? 'evo' : 'prev';
+  const vista = () => ['#despesa', '#pessoal', '#custeio', '#minimos', '#execucao', '#analise', '#relatorio', '#equilibrio', '#programacao'].includes(location.hash) ? 'desp' : location.hash === '#indicadores' ? 'ind' : (location.hash === '#anexos' || location.hash === '#evolucao' || location.hash === '#anexo-ii' || location.hash === '#anexo-i') ? 'evo' : location.hash === '#receita-loa' ? 'loa' : 'prev';
   function aplicarVista() {
     const v = vista(), ind = v === 'ind', evo = v === 'evo', prev = v === 'prev', desp = v === 'desp';
-    const vv = desp ? 'desp-' + subDesp() : v;
+    const vv = desp ? 'desp-' + subDesp() : v, loa = v === 'loa';
+    estModo(prev);   // a estimativa (mês-base e IPCA escolhidos) vale só na tela dela; as demais ficam na base que formou a LOA
+    $('sec-loa').hidden = !loa; $('est-bar').hidden = !prev || !SER;
     $('sec-resumo').hidden = !prev; $('sec-lista').hidden = !prev; $('indicadores').hidden = !ind; $('sec-evo').hidden = !evo; $('rodape').hidden = true; $('sec-desp').hidden = !desp;
     $('abas-rec').hidden = desp; $('abas-desp').hidden = true;
     if (location.hash === '#pessoal' || location.hash === '#custeio') { dz.f.grp = location.hash === '#pessoal' ? 'pes' : 'cus'; guardarDz(); history.replaceState(null, '', '#despesa'); }
-    $('b-nova').style.display = prev ? '' : 'none'; $('r-premb').style.display = prev ? '' : 'none'; $('unid').style.display = evo ? 'none' : ''; $('b-csv').style.display = evo || desp ? 'none' : '';
+    $('b-nova').style.display = prev ? '' : 'none'; $('r-premb').style.display = prev ? '' : 'none'; $('unid').style.display = evo ? 'none' : ''; $('b-csv').style.display = evo || desp || loa ? 'none' : '';
     const tDesp = { exec: ['Execução da Despesa 2023–2026', 'Execução 2023–2026'], d27: ['Despesa 2027', 'Despesa 2027'], an: ['Revisão das Propostas 2027', 'Revisão das propostas'], rel: ['Relatório da Proposta 2027', 'Relatório da proposta'], eq: ['Equilíbrio por Fonte 2027', 'Equilíbrio por fonte'], pf: ['Programação Financeira 2027', 'Programação financeira'], min: ['Mínimos Constitucionais Aplicados', 'Mínimos aplicados'] }[desp ? subDesp() : 'exec'];
-    $('titulo').textContent = desp ? tDesp[0] : ind ? 'Indicadores da Receita 2027' : evo ? 'LOA 2027 e anexos' : 'Previsão da Receita 2027';
+    $('titulo').textContent = desp ? tDesp[0] : ind ? 'Indicadores da Receita 2027' : evo ? 'LOA 2027 e anexos' : v === 'loa' ? 'Receita da LOA 2027' : 'Estimativa da Receita 2027';
     $('crumb-mod').textContent = desp ? 'Despesa' : 'Receita';
-    $('premissas').hidden = desp; $('sub-desp').hidden = !(desp && ['d27', 'an', 'rel', 'eq', 'pf'].includes(subDesp())); $('sub-desp').textContent = desp && subDesp() === 'rel' ? 'Valores lançados pelas secretarias no OXY (última versão importada), com filtros e agrupamentos' : desp && subDesp() === 'pf' ? 'Metas de arrecadação por receita e fonte e cronograma de desembolso por fonte (LRF, arts. 8º e 13)' : desp && subDesp() === 'eq' ? 'Receita prevista e despesa por fonte de recursos: onde sobra e onde falta' : desp && subDesp() === 'an' ? 'Lançamentos das secretarias no OXY comparados com o histórico e com o calculado pela plataforma' : 'Proposta para lançar no OXY · despesa executada até outubro/2026';
+    $('premissas').hidden = desp || loa; $('sub-desp').hidden = !(desp && ['d27', 'an', 'rel', 'eq', 'pf'].includes(subDesp())); $('sub-desp').textContent = desp && subDesp() === 'rel' ? 'Valores lançados pelas secretarias no OXY (última versão importada), com filtros e agrupamentos' : desp && subDesp() === 'pf' ? 'Metas de arrecadação por receita e fonte e cronograma de desembolso por fonte (LRF, arts. 8º e 13)' : desp && subDesp() === 'eq' ? 'Receita prevista e despesa por fonte de recursos: onde sobra e onde falta' : desp && subDesp() === 'an' ? 'Lançamentos das secretarias no OXY comparados com o histórico e com o calculado pela plataforma' : 'Proposta para lançar no OXY · despesa executada até outubro/2026';
     if (desp && DS) { $('sb-base').textContent = 'Despesa executada até outubro/2026 (OXY)'; $('sb-ipca').textContent = 'IPCA 2027: ' + String(DS.PJ.custeio.ipca['2027']).replace('.', ',') + '%'; $('sb-ger').textContent = ''; }
     else if (!desp && D) { const ip = Object.fromEntries(D.meta.ipca); $('sb-base').textContent = `Arrecadação até ${MESES[D.meta.mes_base - 1]}/2026 (OXY)`; $('sb-ipca').textContent = `IPCA 2027: ${String(ip[2027]).replace('.', ',')}% · Focus de ${D.meta.focus}`; $('sb-ger').textContent = `Projeção gerada em ${D.meta.gerado}`; }
-    $('crumb-fim').textContent = desp ? tDesp[1] : ind ? 'Indicadores 2027' : evo ? 'LOA e anexos' : 'Previsão 2027';
+    $('crumb-fim').textContent = desp ? tDesp[1] : ind ? 'Indicadores 2027' : evo ? 'LOA e anexos' : v === 'loa' ? 'Receita da LOA' : 'Estimativa da receita';
     for (const a of document.querySelectorAll('[data-vista]')) { if (a.dataset.vista === vv) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
     if (desp) desenharDesp();
     if (ind) desenharIndicadores();
     if (evo) desenharAnexos();
+    if (loa) { $('sub-desp').hidden = false; $('sub-desp').textContent = 'LOA 2027 aprovada (view do OXY), por receita, comparada com a estimativa atual'; desenharLoaRec(); }
   }
   window.addEventListener('hashchange', () => { aplicarVista(); window.scrollTo(0, 0); });
   function desenharUnidade() {
@@ -4642,7 +4976,11 @@ body.menu-rec .side-pe a.ac:hover::after{content:attr(data-t);position:absolute;
     $('sb-ger').textContent = `Projeção gerada em ${D.meta.gerado}`;
     $('r-met-txt').textContent = 'Entram na projeção as receitas previstas na LOA 2026 ou com arrecadação em 2026; as demais não aparecem na lista e contam só no arrecadado de 2023 a 2025 do quadro. Ordem de cálculo de cada receita: o valor ou método lançado na própria receita; senão, o método definido para o grupo; senão, o método de menor erro médio, se for até 20%, ou mesmo acima disso quando a receita foi arrecadada em todos os anos de 2023 a 2026 (aparece como "Sugerido (erro alto)"); senão, a receita fica a definir. Os erros vêm de projetar 2024 (a partir de 2023) e 2025 (a partir de 2024) com o mesmo mês-base e o IPCA que o Focus esperava na época.';
     FORA = new Set(D.fora26 || []);
-    montarLinhas(); tudo();
+    D0.mes = D.meta.mes_base; D0.ipca = D.meta.ipca; D0.ge = D.ge; D0.focus = D.meta.focus;
+    try { SER = await pegarJ('serie.json'); } catch (e) { SER = null; }   // sem a série (ex.: versão no Claude), a estimativa fica na base do dados.json
+    if (SER) { estCalcular(); ligarEst(); }
+    ligarLoaRec();
+    montarLinhas(); estTextos(); aplicarVista(); tudo();
 
     try { downloads = await claude.use('downloads'); } catch (e) {}
     if (downloads) $('b-csv').hidden = false;
@@ -4663,7 +5001,7 @@ body.menu-rec .side-pe a.ac:hover::after{content:attr(data-t);position:absolute;
         if (depois) depois(); redesenhar();
       }, () => {});
       ouvir('lancamentos', lanc); ouvir('grupos', grp); ouvir('novas', novas, montarLinhas); ouvir('distribuicao', dist); ouvir('deducoes', dedm); ouvir('desp_ajustes', dAj, () => { verAj++; }); ouvir('prog_ajustes', pgAj, () => { verPg++; }); ouvir('lanc_versoes', lVer); ouvir('desp_sugestoes', sugs, () => { verSug++; });
-      const cfgM = new Map(); ouvir('config', cfgM, () => { const x = cfgM.get('analise'); if (x && isFinite(+x.pct) && isFinite(+x.min)) { cfgAn.pct = +x.pct; cfgAn.min = +x.min; } anMemo = null;
+      const cfgM = new Map(); ouvir('config', cfgM, () => { const es = cfgM.get('estimativa'); if (SER && es && JSON.stringify([es.mes, es.ipca, es.valores]) !== JSON.stringify(EST.cfg && !EST.local ? [EST.cfg.mes, EST.cfg.ipca, EST.cfg.valores] : null)) { EST.cfg = { mes: es.mes, ipca: es.ipca, valores: es.valores }; EST.local = false; estCalcular(); montarLinhas(); estTextos(); } const x = cfgM.get('analise'); if (x && isFinite(+x.pct) && isFinite(+x.min)) { cfgAn.pct = +x.pct; cfgAn.min = +x.min; } anMemo = null;
         const mu = cfgM.get('municipio'); cfgMun.origem = mu && mu.origem === 'oxy' ? 'oxy' : 'projecao'; const fi = cfgM.get('despesa_final'); cfgFinal = fi && fi.vid ? fi : null; const pf = cfgM.get('programacao'); cfgPg.metodo = pf && pf.metodo === 'fonte' ? 'fonte' : 'receita'; cfgPg.origem = pf && pf.origem === 'previsao' ? 'previsao' : 'loa'; garantirOxy(); });
     }
     redesenhar();
