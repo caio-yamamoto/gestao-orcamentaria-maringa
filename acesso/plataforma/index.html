@@ -6,10 +6,16 @@
 <meta name="robots" content="noindex,nofollow">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}
 body.sem-acesso{visibility:hidden}
-.acesso-bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.acesso-bar a,.acesso-bar button{font:inherit;font-size:.74rem;color:inherit;opacity:.85;background:transparent;border:1px solid rgba(255,255,255,.3);border-radius:7px;padding:3px 9px;cursor:pointer;text-decoration:none}
-.acesso-bar a:hover,.acesso-bar button:hover{opacity:1;background:rgba(255,255,255,.08)}
-body.menu-rec .acesso-bar{display:none}</style>
+.acesso-pe{margin-top:auto;position:sticky;bottom:0;z-index:3;background:var(--side);display:flex;flex-direction:column;border-top:1px solid var(--side-line);padding-top:6px}
+.acesso-pe .side-tog{position:static;margin-top:6px}
+.acesso-pe a.ac{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:12px;border-radius:0;padding:10px 18px;color:#9cc2ff;font-size:.88rem;font-weight:600;text-decoration:none;position:relative;white-space:nowrap}
+.acesso-pe a.ac:hover{color:#fff;background:color-mix(in srgb,#fff 8%,var(--side))}
+.acesso-pe a.ac svg{flex:none}
+body.menu-rec .acesso-pe a.ac{justify-content:center!important;padding:11px 0}
+body.menu-rec .acesso-pe a.ac span{display:none}
+body.menu-rec .acesso-pe a.ac:hover::after{content:attr(data-t);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 24px rgba(8,17,31,.22);border-radius:8px;padding:7px 12px;font-weight:600;white-space:nowrap;z-index:60;pointer-events:none}
+body.menu-rec .side:has(.acesso-pe){overflow:visible}
+@media (max-width:900px){.acesso-pe{position:static;flex-direction:row;border-top:0;padding:0 8px 8px}.acesso-pe a.ac{padding:6px 10px}}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../acesso.js"></script>
 <script>
@@ -19,12 +25,14 @@ body.menu-rec .acesso-bar{display:none}</style>
   var pronto = new Promise(function (ok) { if (document.readyState !== 'loading') ok(); else document.addEventListener('DOMContentLoaded', ok); });
   Promise.all([acesso.exigir('plataforma'), pronto]).then(function () {
     document.body.classList.remove('sem-acesso');
-    var q = document.getElementById('quem');
-    if (q && !document.getElementById('acesso-bar')) {
-      var d = document.createElement('div'); d.className = 'acesso-bar'; d.id = 'acesso-bar';
-      d.innerHTML = '<a href="../index.html">&#8617; Módulos</a><button type="button">Sair</button>';
-      d.querySelector('button').addEventListener('click', function () { acesso.sair(); });
-      q.insertAdjacentElement('afterend', d);
+    var tog = document.getElementById('side-tog');
+    if (tog && !document.getElementById('acesso-pe')) {
+      var IC = function (d) { return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
+      var pe = document.createElement('div'); pe.className = 'acesso-pe'; pe.id = 'acesso-pe';
+      pe.innerHTML = '<a class="ac" href="../index.html" data-t="Voltar à tela de módulos">' + IC('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>') + '<span>Módulos</span></a>' +
+        '<a class="ac" id="acesso-sair" href="../index.html?sair=1" data-t="Sair">' + IC('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/>') + '<span>Sair</span></a>';
+      tog.parentNode.insertBefore(pe, tog); pe.appendChild(tog);
+      document.getElementById('acesso-sair').addEventListener('click', function (ev) { ev.preventDefault(); acesso.sair(); });
     }
   });
 </script>
@@ -655,6 +663,15 @@ body.menu-rec .acesso-bar{display:none}</style>
   body:not(.menu-rec) .sec.fechada:has(a[aria-current="page"]) > .sec-h { color: #fff; box-shadow: inset 3px 0 0 #6ea2ff; }
   body.menu-rec .sec-chev { display: none; }
   .side .sec > .sec-h { padding-right: 10px; }
+  /* menu no padrão do portal fiscal: seção com ícone e nome (sem número), opções recuadas abaixo */
+  @media (min-width: 901px) {
+    body:not(.menu-rec) .side-nav { gap: 6px; }
+    body:not(.menu-rec) .sec-ic { display: block; }
+    body:not(.menu-rec) .side .sec > .sec-h { gap: 12px; padding: 10px 10px 10px 12px; text-transform: none; letter-spacing: 0; font-size: .92rem; font-weight: 500; color: var(--bar-muted); }
+    body:not(.menu-rec) .side .sec > .sec-h:hover { background: rgba(255,255,255,.06); }
+    body:not(.menu-rec) .sec-links a, body:not(.menu-rec) .sec-links .off { padding-left: 44px; font-size: .86rem; }
+    body:not(.menu-rec) .side a[aria-current="page"]::before { left: 30px; }
+  }
   /* tabelas da despesa com o mesmo tamanho da lista da receita */
   table.dtab tbody td { font-size: 12.8px; padding: 6px 8px; } table.dtab thead th { font-size: 11.84px; }
   table.dtab tr.e-tot td { font-size: 12.8px; padding: 7px 8px; }
@@ -781,23 +798,23 @@ body.menu-rec .acesso-bar{display:none}</style>
   <div class="who" id="quem"></div>
 </header>
   <div class="side-nav" id="side-nav">
-    <div class="sec"><span class="sec-h" tabindex="0" role="button" aria-expanded="true" aria-label="Receita"><svg class="sec-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="15" height="10" rx="1.5"/><circle cx="9.5" cy="11" r="2.2"/><path d="M5 9v.01M14 13v.01"/><circle class="ic-b" cx="18.5" cy="16.5" r="4"/><path d="M18.5 14.6v3.8M16.6 16.5h3.8"/></svg><span class="sec-t"><b>1</b> Receita</span><svg class="sec-chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span>
+    <div class="sec"><span class="sec-h" tabindex="0" role="button" aria-expanded="true" aria-label="Receita"><svg class="sec-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="15" height="10" rx="1.5"/><circle cx="9.5" cy="11" r="2.2"/><path d="M5 9v.01M14 13v.01"/><circle class="ic-b" cx="18.5" cy="16.5" r="4"/><path d="M18.5 14.6v3.8M16.6 16.5h3.8"/></svg><span class="sec-t">Receita</span><svg class="sec-chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span>
       <div class="sec-links" data-titulo="Receita">
       <a href="#previsao" data-vista="prev" aria-current="page">Previsão 2027</a>
       <a href="https://claude.ai/artifact/D3YnAeCc5dwo6y5psC5zqs" target="_blank" rel="noopener">Arrecadação e métodos ↗</a></div>
     </div>
-    <div class="sec"><span class="sec-h" tabindex="0" role="button" aria-expanded="true" aria-label="Despesa"><svg class="sec-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="15" height="10" rx="1.5"/><circle cx="9.5" cy="11" r="2.2"/><path d="M5 9v.01M14 13v.01"/><circle class="ic-b" cx="18.5" cy="16.5" r="4"/><path d="M16.6 16.5h3.8"/></svg><span class="sec-t"><b>2</b> Despesa</span><svg class="sec-chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span>
+    <div class="sec"><span class="sec-h" tabindex="0" role="button" aria-expanded="true" aria-label="Despesa"><svg class="sec-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="15" height="10" rx="1.5"/><circle cx="9.5" cy="11" r="2.2"/><path d="M5 9v.01M14 13v.01"/><circle class="ic-b" cx="18.5" cy="16.5" r="4"/><path d="M16.6 16.5h3.8"/></svg><span class="sec-t">Despesa</span><svg class="sec-chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span>
       <div class="sec-links" data-titulo="Despesa">
       <a href="#despesa" data-vista="desp-d27">Despesa 2027</a>
       <a href="#analise" data-vista="desp-an">Revisão das propostas</a>
       <a href="#relatorio" data-vista="desp-rel">Relatório da proposta</a>
       <div class="off">Fixação 2027 <em>em breve</em></div></div>
     </div>
-    <div class="sec"><span class="sec-h" tabindex="0" role="button" aria-expanded="true" aria-label="Equilíbrio"><svg class="sec-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 7h14"/><path d="m5 7-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg><span class="sec-t"><b>3</b> Equilíbrio</span><svg class="sec-chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span>
+    <div class="sec"><span class="sec-h" tabindex="0" role="button" aria-expanded="true" aria-label="Equilíbrio"><svg class="sec-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 7h14"/><path d="m5 7-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg><span class="sec-t">Equilíbrio</span><svg class="sec-chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span>
       <div class="sec-links" data-titulo="Equilíbrio">
       <a href="#equilibrio" data-vista="desp-eq">Equilíbrio por fonte</a></div>
     </div>
-    <div class="sec"><span class="sec-h" tabindex="0" role="button" aria-expanded="true" aria-label="LOA e anexos"><svg class="sec-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span class="sec-t"><b>4</b> LOA e anexos</span><svg class="sec-chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span>
+    <div class="sec"><span class="sec-h" tabindex="0" role="button" aria-expanded="true" aria-label="LOA e anexos"><svg class="sec-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span class="sec-t">LOA e anexos</span><svg class="sec-chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></span>
       <div class="sec-links" data-titulo="LOA e anexos">
       <a href="#anexos" data-vista="evo">LOA e anexos</a>
       <a href="#programacao" data-vista="desp-pf">Programação financeira</a>
