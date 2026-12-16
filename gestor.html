@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel do Gestor · Prefeitura de Maringá</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f2f5f9; color: #5b6b80; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  @media (prefers-color-scheme: dark) { body { background: #0b1220; color: #9aa7ba; } }
+  p { padding: 16px; text-align: center; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="acesso/acesso.js"></script>
+</head>
+<body>
+<p id="msg">Carregando o Painel do Gestor…</p>
+<script>
+  /* Painel do Gestor com login: a página pronta (montada pelo robô com os dados do portal) vem do Supabase */
+  acesso.exigir('gestor').then(function () { return acesso.lerPortal(['gestor.html']); }).then(function (T) {
+    var h = T['gestor.html'];
+    if (!h) { document.getElementById('msg').textContent = 'O painel ainda não foi enviado. Peça à Diretoria de Orçamento para rodar o robô.'; return; }
+    // atalhos para voltar à tela de módulos e sair
+    var barra = '<div style="position:fixed;right:12px;bottom:12px;z-index:50;display:flex;gap:6px;font:13px system-ui,sans-serif">'
+      + '<a href="acesso/index.html" style="background:#0d2240;color:#fff;border-radius:8px;padding:6px 12px;text-decoration:none">&#8617; Módulos</a>'
+      + '<a href="acesso/index.html?sair=1" style="background:#fff;color:#0d2240;border:1px solid #c9d3df;border-radius:8px;padding:6px 12px;text-decoration:none">Sair</a></div>';
+    h = h.indexOf('</body>') >= 0 ? h.replace('</body>', barra + '</body>') : h + barra;
+    document.open(); document.write(h); document.close();
+  }).catch(function () { document.getElementById('msg').textContent = 'Não foi possível carregar o painel agora. Verifique a conexão e recarregue a página.'; });
+</script>
+</body>
+</html>
