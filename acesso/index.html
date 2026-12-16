@@ -115,7 +115,7 @@
       </div>
       <div class="cartao adm" id="carga" style="margin-top:16px">
         <div class="adm-h"><h2>Dados da Plataforma</h2><button class="btn quiet" type="button" id="c-curvas" title="Recalcula as curvas de 2026 da Programação financeira com os dados mais recentes do portal fiscal">Atualizar curvas da programação</button><label class="btn quiet" for="c-arq" style="cursor:pointer">Enviar arquivos…</label><input type="file" id="c-arq" accept=".json,application/json" multiple hidden></div>
-        <p style="margin:0;color:var(--muted);font-size:.86rem">Arquivos de dados que a Plataforma lê (dados.json, desp.json, proj27.json, prog27.json) e a migração dos registros da equipe (migracao_plataforma.json). Ficam guardados no banco e só são entregues a quem está logado. As curvas da programação (prog27.json) são atualizadas sozinhas toda segunda-feira às 8h23 com os dados do portal fiscal; o botão faz isso na hora.</p>
+        <p style="margin:0;color:var(--muted);font-size:.86rem">Arquivos de dados que a Plataforma lê (dados.json, desp.json, proj27.json, prog27.json) e a migração dos registros da equipe (migracao_plataforma.json). Ficam guardados no banco e só são entregues a quem está logado. As curvas da programação (prog27.json) são recalculadas sozinhas logo depois que o robô envia os dados do portal fiscal; o botão faz isso na hora.</p>
         <p class="msg" id="c-msg" role="status"></p>
         <div class="tab"><table><thead><tr><th>Arquivo</th><th>Tamanho</th><th>Atualizado em</th></tr></thead><tbody id="c-lista"></tbody></table></div>
       </div>
