@@ -194,7 +194,7 @@
       isOwner: function () { return perfil().then(function (p) { return !!(p && p.papel === 'admin'); }); },
       profiles: function (ids) {
         var falta = (ids || []).filter(function (i) { return !(i in nomes) && /^[0-9a-f-]{36}$/i.test(i); });
-        var p = falta.length ? sb.from('plat_perfis').select('user_id,nome').in('user_id', falta).then(function (r) {
+        var p = falta.length ? sb.rpc('plat_nomes', { ids: falta }).then(function (r) {   /* só os nomes; e-mails e perfis dos outros não são lidos (17/12/2026) */
           (r.data || []).forEach(function (x) { nomes[x.user_id] = x.nome; }); falta.forEach(function (i) { if (!(i in nomes)) nomes[i] = ''; });
         }) : Promise.resolve();
         return p.then(function () { var o = {}; (ids || []).forEach(function (i) { o[i] = { id: i, name: nomes[i] || '' }; }); return o; });
