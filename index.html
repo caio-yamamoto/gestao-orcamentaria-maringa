@@ -320,6 +320,13 @@ footer{max-width:100ch}
 .rodbox[open] summary{margin-bottom:2px}
 .ord{display:inline-flex;align-items:center;gap:6px}.ord select{font:500 .82rem var(--body);padding:6px 8px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink)}
 #xtab td.nm{min-width:280px}
+/* Receita × Despesa: Fonte e Nome ficam fixas ao rolar a tabela para o lado (17/12/2026) */
+#xtab th:nth-child(-n+2),#xtab td:nth-child(-n+2){position:sticky;background:var(--surface);z-index:1}
+#xtab th:nth-child(1),#xtab td:nth-child(1){left:0}
+#xtab th:nth-child(2),#xtab td:nth-child(2){left:var(--c1,72px);box-shadow:inset -1px 0 0 var(--line-2)}
+#xtab thead th:nth-child(-n+2){z-index:3}
+#xtab tbody tr:hover td:nth-child(-n+2){background:var(--bg)}
+#xtab tr.rneg td:first-child,#xtab tr.ramb td:first-child{z-index:1}
 button.srt{all:unset;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;white-space:nowrap}
 button.srt:hover,button.srt.on{color:var(--ink)}
 button.srt:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
@@ -2516,6 +2523,9 @@ function renderLim(){
 }
 /* ===================== FIM DA ABA LIMITES ===================== */
 
+/* largura da 1ª coluna (Fonte) para fixar a coluna Nome logo ao lado */
+{ const r0 = renderRxd; const fixa = () => { const tb = $('xtab'), c = tb && tb.querySelector('thead th'); if(c) tb.style.setProperty('--c1', c.getBoundingClientRect().width + 'px'); };
+  renderRxd = function(){ const v = r0.apply(this, arguments); fixa(); return v; }; addEventListener('resize', fixa); }
 function refresh(){ $('recorte').hidden = ['divida','limites','metas','superavit'].includes(TAB); document.querySelector('header.pbar .controls').classList.toggle('sem-periodo', TAB==='superavit'); document.querySelector('header.pbar').classList.toggle('em-sup', TAB==='superavit'); if(TAB==='superavit'){ renderSup(); if(window.fresAtualiza) setTimeout(fresAtualiza); return; } $('mlbl').textContent = (TAB==='divida'||TAB==='limites') ? 'Posição no fim do' : 'Acumulado até'; if(TAB==='divida') renderDiv(); else if(TAB==='limites') renderLim(); else if(TAB==='metas') renderMet(); else if(TAB==='rxd') renderRxd(); else if(TAB==='prevsup') renderPrev(); else if(TAB==='despesa') renderDesp(); else { $('msel').disabled = false; render(); } if(window.fresAtualiza) setTimeout(fresAtualiza); }
 function show(){ let k=(location.hash||'#receita').slice(1); if(!document.querySelector('[data-sec="'+k+'"]')) k='receita'; const mudou = TAB!==k; TAB = k;
   document.querySelectorAll('[data-sec]').forEach(s=>s.hidden=s.dataset.sec!==k);
