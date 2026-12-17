@@ -416,8 +416,7 @@ body.menu-rec .side-pe a.ac:hover::after{content:attr(data-t);position:absolute;
   .scroll { max-height: min(65vh, 620px); overflow: auto; overscroll-behavior: contain; }
   .scroll thead th { position: sticky; top: 0; z-index: 2; background: var(--panel); box-shadow: inset 0 -1px 0 var(--line); }
   .scroll thead th:first-child { z-index: 4; }
-  .scroll tfoot td { position: sticky; bottom: 0; z-index: 1; background: var(--panel); box-shadow: inset 0 1px 0 var(--line); }
-  .scroll tfoot td:first-child { z-index: 3; }
+  /* a linha de totais (tfoot) fica no fim da tabela, sem ficar presa: presa, ela aparecia sobre o topo da lista de receitas */
   #pager, #loa-pager, #d27-pager, #pg-pager { display: none !important; }
   table.rec { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
   table.rec th { background: var(--head); z-index: 1; text-align: left; font-weight: 600; color: var(--muted); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 7px 8px; border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); white-space: normal; vertical-align: bottom; }
