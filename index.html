@@ -667,6 +667,32 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
 .sec-h .spos{font-size:.78rem;color:var(--muted);margin-left:auto;white-space:nowrap}
 #stab td.nm{min-width:220px}
 #pkpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#fokpis,#foikpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:900px){#fokpis,#foikpis{grid-template-columns:1fr}}
+/* folha: 7 primeiras colunas fixas ao rolar para o lado (6 nas indenizações); Unidade e códigos sem espaço sobrando */
+#fotab th:nth-child(-n+7),#fotab td:nth-child(-n+7),#foitab th:nth-child(-n+6),#foitab td:nth-child(-n+6){position:sticky;background:var(--surface);z-index:1}
+#fotab th:nth-child(7),#fotab td:nth-child(7),#foitab th:nth-child(6),#foitab td:nth-child(6){box-shadow:inset -1px 0 0 var(--line-2)}
+#fotab thead th:nth-child(-n+7),#foitab thead th:nth-child(-n+6){z-index:3}
+#fotab tbody tr:hover td:nth-child(-n+7),#foitab tbody tr:hover td:nth-child(-n+6){background:var(--bg)}
+#fotab th:nth-child(1),#fotab td:nth-child(1),#foitab th:nth-child(1),#foitab td:nth-child(1){left:var(--fl1,0)}
+#fotab th:nth-child(2),#fotab td:nth-child(2),#foitab th:nth-child(2),#foitab td:nth-child(2){left:var(--fl2,0)}
+#fotab th:nth-child(3),#fotab td:nth-child(3),#foitab th:nth-child(3),#foitab td:nth-child(3){left:var(--fl3,0)}
+#fotab th:nth-child(4),#fotab td:nth-child(4),#foitab th:nth-child(4),#foitab td:nth-child(4){left:var(--fl4,0)}
+#fotab th:nth-child(5),#fotab td:nth-child(5),#foitab th:nth-child(5),#foitab td:nth-child(5){left:var(--fl5,0)}
+#fotab th:nth-child(6),#fotab td:nth-child(6),#foitab th:nth-child(6),#foitab td:nth-child(6){left:var(--fl6,0)}
+#fotab th:nth-child(7),#fotab td:nth-child(7),#foitab th:nth-child(7),#foitab td:nth-child(7){left:var(--fl7,0)}
+#fotab th.cod,#fotab td.cod,#foitab th.cod,#foitab td.cod{min-width:0!important;width:1%;white-space:nowrap}
+#fotab td.nm,#foitab td.nm{min-width:200px;max-width:240px}
+/* linha de total: a 1ª célula junta as colunas de identificação, então orçado inicial e atualizado são a 2ª e a 3ª */
+#fotab tfoot td:nth-child(2){left:var(--fl6,0)} #fotab tfoot td:nth-child(3){left:var(--fl7,0);box-shadow:inset -1px 0 0 var(--line-2)}
+#fotab tfoot td:nth-child(n+4){position:static;box-shadow:none}
+#foitab tfoot td:nth-child(2){left:var(--fl5,0)} #foitab tfoot td:nth-child(3){left:var(--fl6,0);box-shadow:inset -1px 0 0 var(--line-2)}
+#foitab tfoot td:nth-child(n+4){position:static;box-shadow:none}
+#fotab tfoot td,#foitab tfoot td{background:var(--surface)}
+
+#folkpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#folt td.cod,#fovt td.cod,#folt th.cod,#fovt th.cod{min-width:0!important;width:1%;white-space:nowrap}
+
 #pkpis .kpi.r{grid-column:span 2}
 @media (max-width:1200px){#pkpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){#pkpis{grid-template-columns:1fr}#pkpis .kpi.r{grid-column:auto}}
@@ -731,6 +757,7 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
     <a href="#despesa" data-nav="despesa" data-t="Despesa"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="15" height="10" rx="1.5"/><circle cx="9.5" cy="11" r="2.2"/><circle class="ic-b" cx="18.5" cy="16.5" r="4"/><path d="M16.6 16.5h3.8"/></svg><span>Despesa</span></a>
     <a href="#rxd" data-nav="rxd" data-t="Receita × Despesa"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 7h14"/><path d="m5 7-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg><span>Receita × Despesa</span></a>
     <a href="#superavit" data-nav="superavit" data-t="Superávit"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6"/><path d="M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6"/></svg><span>Superávit</span></a>
+    <a href="#folha" data-nav="folha" data-t="Folha de pagamento"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle class="ic-b" cx="17.5" cy="15.5" r="4"/><path d="M17.5 13.6v3.8M16.2 14.6h2a.9.9 0 0 1 0 1.8h-1.4a.9.9 0 0 0 0 1.8h2"/></svg><span>Folha de pagamento</span></a>
     <a href="#divida" data-nav="divida" data-t="Dívida consolidada"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20h18"/></svg><span>Dívida consolidada</span></a>
     <a href="#metas" data-nav="metas" data-t="Metas fiscais"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>Metas fiscais</span></a>
     <a href="#limites" data-nav="limites" data-t="Limites legais"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path d="m12 17 4.2-5"/><path d="M3.5 17h17"/></svg><span>Limites legais</span></a>
@@ -942,6 +969,39 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
       <div class="tools"><input type="search" id="pq" placeholder="Buscar por código ou nome da fonte" aria-label="Buscar fonte" autocomplete="off" spellcheck="false"><span class="cont" id="pcont"></span></div>
       <div class="tablebox rolagem"><table class="clean" id="ptab"></table></div>
       <p class="note">Previsão de superávit = saldo de superávit a suplementar + suplementado não empenhado (ou não liquidado) + (arrecadado − despesa do exercício na fonte). Passe o mouse no suplementado não empenhado para ver o suplementado e a despesa com superávit da fonte. Em vermelho, fontes com previsão negativa. O código é o da fonte do exercício (1xxx); o saldo de superávit vem da linha equivalente da planilha Saldo por fonte (ID + GR + fonte TCE).</p>
+    </div>
+    </div>
+  </section>
+  <section class="tab" data-sec="folha" hidden>
+    <div class="soon" id="fovazio" hidden><h2>Folha de pagamento</h2><p class="sub" id="fovaziot"></p></div>
+    <div id="focorpo">
+    <div class="filtros"><div class="frow">
+      <div class="fl"><label class="note" for="foorg">Órgão</label><select id="foorg"></select></div>
+      <div class="fl"><label class="note" for="foel">Elemento de despesa</label><select id="foel"></select></div>
+      <div class="fl"><label class="note" for="fofon">Fonte de recursos</label><select id="fofon"></select></div>
+    </div></div>
+    <div class="sec">
+      <div class="sec-h"><h2 id="fokt">Folha de pagamento</h2><div class="right" style="order:9"><div class="seg2" id="fomet" role="group" aria-label="Como projetar o restante do ano"><button type="button" data-m="reg">Regra da planilha</button><button type="button" data-m="ant">Mesmo período do ano anterior</button></div></div><button type="button" class="info" data-tip="Controle da dotação de pessoal da Prefeitura (elementos 3.1.90.03, 04, 07, 08, 11, 13, 16, 3.1.91.13 e 3.3.90.59), por dotação. Saldo para empenho = orçado atualizado − empenhado acumulado. Previsão até dezembro, na regra da planilha: último mês fechado sem o 13º × (meses que faltam + parcela do 13º que falta + terço de férias), conforme o elemento — vencimentos e contratos temporários (3.1.90.11 e 3.1.90.04): meses + 13º + 1/3 de férias (0,33); encargos (3.1.90.07, 3.1.90.13, 3.1.91.13) e pensões (3.1.90.03): meses + 13º; demais (3.1.90.08, 3.1.90.16, 3.3.90.59): só os meses. No outro método, os meses que faltam repetem o mesmo período do ano anterior (inclui 13º e férias), corrigidos pelo crescimento da dotação nos 3 últimos meses fechados (este ano ÷ ano anterior); se a dotação não teve empenho nesses 3 meses no ano anterior ou o crescimento sair de 0,5 a 2, a linha usa a regra da planilha. Nos dois, desconta-se o que já foi empenhado no mês em aberto. Saldo presumido = saldo para empenho − previsão: negativo = a suplementar; positivo = pode reduzir." aria-label="Como ler estes números">i</button></div>
+      <div class="kpis" id="fokpis"></div>
+      <p class="note" id="fopos"></p>
+    </div>
+    <nav class="subtabs" data-aba="folha" aria-label="Seções da folha"><button type="button" data-s="det">Por dotação</button><button type="button" data-s="res">Resumos</button><button type="button" data-s="ind">Indenizações trabalhistas</button></nav>
+    <div class="sec" data-sub="det">
+      <div class="sec-h"><h2>Por dotação</h2>
+        <div class="right"><div class="seg2" id="fomes" role="group" aria-label="Colunas dos meses"><button type="button" data-v="1">Com os meses</button><button type="button" data-v="0">Sem os meses</button></div><div class="seg2" id="fofilt" role="group" aria-label="Mostrar dotações"></div></div></div>
+      <div class="tools"><input type="search" id="foq" placeholder="Buscar por unidade, projeto/atividade, elemento, fonte ou descrição" aria-label="Buscar dotação" autocomplete="off" spellcheck="false"><span class="cont" id="focont"></span></div>
+      <div class="tablebox rolagem"><table class="clean" id="fotab"></table></div>
+      <p class="note">13º salário: pelos desdobramentos "13º salário" (3.1.90.11.43, 3.1.90.04.13, 3.1.90.03.03, 3.1.90.16.99.03…) no mês da 1ª parcela (junho) e em dezembro — nos outros meses (exonerações, aposentadorias) fica no próprio mês, como na planilha; nos encargos (3.1.90.07, 3.1.90.13, 3.1.91.13), empenhados com a 2ª parcela, todo o empenhado de dezembro enquanto o mês está em aberto e, com dezembro fechado, o que passar do empenhado de novembro. Os meses aparecem sem o 13º. Fator = quantos meses-base ainda faltam empenhar (regra da planilha). Passe o mouse na previsão para ver a conta; clique no título de uma coluna para ordenar.</p>
+    </div>
+    <div class="sec" data-sub="res">
+      <div class="sec-h"><h2>Resumo</h2><div class="right"><div class="seg2" id="foagr" role="group" aria-label="Agrupar por"><button type="button" data-a="el">Por elemento</button><button type="button" data-a="fon">Por fonte de recursos</button><button type="button" data-a="org">Por órgão</button></div></div></div>
+      <div class="tablebox rolagem"><table class="clean" id="fores"></table></div>
+      <p class="note">"A suplementar" e "a reduzir" somam as dotações uma a uma (a sobra de uma dotação não cobre a falta de outra); o saldo presumido é o líquido.</p>
+    </div>
+    <div class="sec" data-sub="ind">
+      <div class="sec-h"><h2>Indenizações e restituições trabalhistas (3.1.90.94)</h2><button type="button" class="info" data-tip="Rescisões e outras indenizações trabalhistas, fora do controle da folha. Previsão até dezembro = média mensal dos meses fechados × meses que faltam − o já empenhado no mês em aberto. Como o gasto é irregular, use como referência." aria-label="Como ler estes números">i</button></div>
+      <div class="kpis" id="foikpis"></div>
+      <div class="tablebox rolagem"><table class="clean" id="foitab"></table></div>
     </div>
     </div>
   </section>
@@ -1609,7 +1669,7 @@ function syncSide(){ const a = document.querySelector('.side nav.tabs a.on'); if
   const pn = document.createElement('div'); pn.className = 'fpanel'; pn.id = 'fpanel'; pn.hidden = true; pn.setAttribute('role', 'dialog'); pn.setAttribute('aria-label', 'Filtros');
   pn.innerHTML = '<div class="fp-h"><b>Filtros</b><span class="fp-d">Clique e marque um ou mais itens</span><button type="button" class="fp-x">Fechar ✕</button></div>'; bar.appendChild(pn);
   const res = document.createElement('div'); res.className = 'fres'; res.hidden = true; bar.querySelector('.pt').appendChild(res);
-  const M = {receita: $('fbox') && $('fbox').querySelector('.filtros'), despesa: $('dfbox') && $('dfbox').querySelector('.filtros'), rxd: document.querySelector('#xcorpo > .filtros'), superavit: document.querySelector('#scorpo > .filtros'), prevsup: document.querySelector('#pcorpo > .filtros')};
+  const M = {receita: $('fbox') && $('fbox').querySelector('.filtros'), despesa: $('dfbox') && $('dfbox').querySelector('.filtros'), rxd: document.querySelector('#xcorpo > .filtros'), superavit: document.querySelector('#scorpo > .filtros'), prevsup: document.querySelector('#pcorpo > .filtros'), folha: document.querySelector('#focorpo > .filtros')};
   Object.entries(M).forEach(([k, f]) => { if(!f) return; f.dataset.for = k; pn.appendChild(f); });
   const ativos = f => { const at = [];
     f.querySelectorAll('.chips .chip[aria-pressed="true"]').forEach(c => { if(c !== c.parentNode.firstElementChild) at.push(c.textContent.trim()); });
@@ -1635,7 +1695,7 @@ function alternar(e, p){ const multi = e.ctrlKey || e.metaKey || TOQUE;
   if(!p) SEL.clear(); else if(multi) SEL.has(p) ? SEL.delete(p) : SEL.add(p); else if(SEL.size===1 && SEL.has(p)) SEL.clear(); else { SEL.clear(); SEL.add(p); } }
 $('years').innerHTML = YEARS.map(y=>`<button type="button" id="ano-${y}" data-y="${y}" aria-pressed="false">${y}</button>`).join('');
 $('years').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; curY = b.dataset.y; curM = ESC.m; curMD = ESC.md; curMX = ESC.mx; curQ = ESC.q; curB = ESC.b; clamp(); save(); refresh(); });
-$('msel').addEventListener('change', () => { if(TAB==='divida'||TAB==='limites'){ curQ = +$('msel').value; escolhe('q', curQ); } else if(TAB==='metas'){ curB = +$('msel').value; escolhe('b', curB); } else if(TAB==='rxd'){ curMX = +$('msel').value; escolhe('mx', curMX); saveX(); } else if(TAB==='prevsup'){ curMP = +$('msel').value; try { localStorage.setItem('pfc-mesp', curMP); } catch(e){} } else if(TAB==='despesa'){ curMD = +$('msel').value; escolhe('md', curMD); saveD(); } else { curM = +$('msel').value; escolhe('m', curM); save(); } refresh(); });
+$('msel').addEventListener('change', () => { if(TAB==='divida'||TAB==='limites'){ curQ = +$('msel').value; escolhe('q', curQ); } else if(TAB==='metas'){ curB = +$('msel').value; escolhe('b', curB); } else if(TAB==='rxd'){ curMX = +$('msel').value; escolhe('mx', curMX); saveX(); } else if(TAB==='folha'){ curMF = +$('msel').value; } else if(TAB==='prevsup'){ curMP = +$('msel').value; try { localStorage.setItem('pfc-mesp', curMP); } catch(e){} } else if(TAB==='despesa'){ curMD = +$('msel').value; escolhe('md', curMD); saveD(); } else { curM = +$('msel').value; escolhe('m', curM); save(); } refresh(); });
 $('fchips').addEventListener('click', e => { const b = e.target.closest('.chip'); if(!b) return; alternar(e, b.dataset.p); render(); });
 $('mini').addEventListener('click', e => { const b = e.target.closest('.mc'); if(!b) return; alternar(e, b.dataset.p); render(); });
 ['forig','fnat','ffon'].forEach(id => $(id).addEventListener('change', render));
@@ -2526,7 +2586,135 @@ function renderLim(){
 /* largura da 1ª coluna (Fonte) para fixar a coluna Nome logo ao lado */
 { const r0 = renderRxd; const fixa = () => { const tb = $('xtab'), c = tb && tb.querySelector('thead th'); if(c) tb.style.setProperty('--c1', c.getBoundingClientRect().width + 'px'); };
   renderRxd = function(){ const v = r0.apply(this, arguments); fixa(); return v; }; addEventListener('resize', fixa); }
-function refresh(){ $('recorte').hidden = ['divida','limites','metas','superavit'].includes(TAB); document.querySelector('header.pbar .controls').classList.toggle('sem-periodo', TAB==='superavit'); document.querySelector('header.pbar').classList.toggle('em-sup', TAB==='superavit'); if(TAB==='superavit'){ renderSup(); if(window.fresAtualiza) setTimeout(fresAtualiza); return; } $('mlbl').textContent = (TAB==='divida'||TAB==='limites') ? 'Posição no fim do' : 'Acumulado até'; if(TAB==='divida') renderDiv(); else if(TAB==='limites') renderLim(); else if(TAB==='metas') renderMet(); else if(TAB==='rxd') renderRxd(); else if(TAB==='prevsup') renderPrev(); else if(TAB==='despesa') renderDesp(); else { $('msel').disabled = false; render(); } if(window.fresAtualiza) setTimeout(fresAtualiza); }
+/* ---------- Folha de pagamento (17/12/2026): controle da dotação de pessoal por dotação, com previsão até dezembro ---------- */
+const FOL_EL = {'3.1.90.11':'v','3.1.90.04':'v','3.1.90.03':'p','3.1.90.07':'e','3.1.90.13':'e','3.1.91.13':'e','3.1.90.16':'m','3.1.90.08':'m','3.3.90.59':'m'};
+const FOL_IND = '3.1.90.94', FOL_FERIAS = 0.33;
+let curMF = null, folMet = 'reg', folMes = true, folFilt = 'todas', folAgr = 'el', folOrd = {k:'', d:1};
+try { folMet = localStorage.getItem('pfc-fmet') || 'reg'; folMes = localStorage.getItem('pfc-fmes') !== '0'; } catch(e){}
+const fbt = x => { const r = Math.round(x*100)/100; return (r<0?'−':'')+n2.format(Math.abs(r)); };
+/* 13º por item: soma dos desdobramentos "13º SALARIO" (fora as rescisões, 3.1.90.94) */
+const fol13 = A => {
+  if(A._f13) return A._f13; const o = {}, sn = A.subnomes || {};
+  (A.subs || []).forEach(s => { const nm = sn[s[1]] || ''; if(/13º\s*SAL/i.test(nm) && !s[1].startsWith('3.1.90.94')){ const a = o[s[0]] || (o[s[0]] = new Array(12).fill(0)); s[2].forEach((v,i) => a[i] += v); } });
+  /* mês da 1ª parcela (o de maior 13º entre janeiro e novembro; em Maringá, junho): nos outros meses o desdobramento
+     de 13º (exonerações, aposentadorias) fica no próprio mês, como na planilha */
+  const tot = new Array(11).fill(0); Object.values(o).forEach(a => a.slice(0,11).forEach((v,i) => tot[i] += v));
+  A._f13m1 = tot.indexOf(Math.max(...tot));
+  return A._f13 = o; };
+function renderFolha(){
+  document.querySelectorAll('#years button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.y===curY));
+  const A = DESP.anos[curY], Ap = DESP.anos[String(+curY-1)];
+  $('fovazio').hidden = !!A; $('focorpo').hidden = !A;
+  if(!A){ $('fovaziot').textContent = `Ainda não há dados de despesa de ${curY}.`; $('msel').innerHTML = '<option>–</option>'; $('msel').disabled = true; return; }
+  const n = A.meses, par = A.parcial || 0;
+  if(!curMF || curMF > n) curMF = n;
+  const M = curMF, B = par && M >= par ? par - 1 : M;   /* B = último mês fechado até o mês escolhido */
+  $('msel').disabled = false; $('msel').innerHTML = Array.from({length:n},(x,i)=>`<option value="${i+1}">${capP(MN[i])}${par===i+1?' (em aberto)':''}</option>`).join(''); $('msel').value = M;
+  document.querySelectorAll('#fomet button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m===folMet));
+  document.querySelectorAll('#fomes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v===(folMes?'1':'0')));
+  const T13 = fol13(A), dezAberto = par === 12;
+  const PA = {}; if(Ap) Ap.itens.forEach(x => { PA[x[0]+'|'+x[1]+'|'+x[2]] = x; });   /* mesma dotação no ano anterior */
+  const soma = (a, i0, i1) => { let s = 0; for(let i=i0;i<i1;i++) s += (a && a[i]) || 0; return s; };
+  const rest = 12 - B;
+  const linha = (x, i, tipo) => {
+    const p = x[0].split('.'), emp = x[5].slice(0, M), t13 = new Array(12).fill(0);
+    if(tipo==='v' || tipo==='p' || tipo==='m'){ const a = T13[i]; if(a) for(let k=0;k<M;k++) if(k===A._f13m1 || k===11) t13[k] = a[k]; }
+    else if(tipo==='e' && M===12){ t13[11] = dezAberto ? (x[5][11]||0) : Math.max(0, (x[5][11]||0) - (x[5][10]||0)); }
+    const sem = emp.map((v,k) => v - t13[k]), acum = soma(emp,0,M), s13 = soma(t13,0,M);
+    const atu = x[4][M-1] != null ? x[4][M-1] : x[4][x[4].length-1], saldo = atu - acum;
+    let prev = 0, fat = null, conta = '';
+    if(rest > 0 && tipo !== 'i'){
+      const ant = PA[x[0]+'|'+x[1]+'|'+x[2]];
+      /* crescimento pelos 3 últimos meses fechados; só vale se a dotação teve empenho nesses 3 meses do ano anterior e o
+         crescimento fica entre 0,5 e 2 (senão, ex.: dotação que começou no fim do ano anterior, usa a regra da planilha) */
+      const i0 = Math.max(0, B-3), q_ = ant && ant[5], d0 = q_ ? soma(q_,i0,B) : 0, g_ = d0 > 0 ? soma(x[5],i0,B)/d0 : null;
+      const antOk = q_ && B >= 1 && q_.slice(i0,B).every(v => v > 0.005) && g_ != null && g_ >= 0.5 && g_ <= 2;
+      if(folMet==='ant' && antOk){
+        const q = q_, g = g_, r_ = soma(q,B,12), ja = soma(emp,B,M);
+        prev = Math.max(0, r_*g - ja);
+        conta = `${capP(MN[B])} a dezembro de ${+curY-1}: ${fbt(r_)} × crescimento ${dec(g,3)} (${MN[i0]} a ${MN[B-1]}: ${curY} ÷ ${+curY-1})` + (ja ? ` − já empenhado no mês em aberto ${fbt(ja)}` : '');
+      } else {
+        const base = B ? sem[B-1] : 0, aberto = soma(sem, B, M);
+        const pg1 = t13.slice(0, Math.min(M, 11)).some(v => v > 0.005), pg2 = t13[11] > 0.005;
+        const p13 = tipo==='v' || tipo==='p' ? Math.max(0, 1 - (pg1?0.4:0) - (pg2?0.6:0)) : tipo==='e' ? (pg2 ? 0 : 1) : 0;
+        let fer = 0, fr = '';
+        if(tipo==='v'){ fer = FOL_FERIAS; fr = ` + 1/3 férias ${dec(fer,2)}`; }
+        fat = Math.max(0, rest + p13 + fer); prev = Math.max(0, base*fat - aberto);
+        conta = `${capP(MN[B-1]||'')} sem 13º ${fbt(base)} × (${rest} ${rest===1?'mês':'meses'}${p13?` + 13º ${dec(p13,2)}`:''}${fr})` + (aberto ? ` − já empenhado no mês em aberto ${fbt(aberto)}` : '') + (folMet==='ant' ? (ant ? ` (ano anterior não serve de base — ${!g_ ? 'sem empenho no período' : q_.slice(i0,B).some(v => v <= 0.005) ? `sem empenho em algum mês de ${MN[i0]} a ${MN[B-1]} de ${+curY-1}` : `crescimento de ${dec(g_,2)}× fora de 0,5 a 2`}: regra da planilha)` : ' (sem a mesma dotação no ano anterior: regra da planilha)') : '');
+      }
+    } else if(rest > 0){   /* indenizações: média dos meses fechados × meses que faltam */
+      const med = B ? soma(x[5],0,B)/B : 0, ja = soma(emp,B,M); prev = Math.max(0, med*rest - ja);
+      conta = `média ${fbt(med)} × ${rest} ${rest===1?'mês':'meses'}` + (ja ? ` − já empenhado no mês em aberto ${fbt(ja)}` : '');
+    }
+    const sp = saldo - prev;
+    return {i, org:p[0], uo:p[0]+'.'+p[1], pa:p[5], cod:x[0], el:x[1], f:x[2], d:nomeAcao(A,x[0]), ini:x[3], atu, sem, s13, acum, saldo, fat, prev, conta, sp, sup:Math.max(0,-sp), red:Math.max(0,sp)};
+  };
+  const L0 = [], LI = [];
+  A.itens.forEach((x,i) => { const tp = FOL_EL[x[1]]; if(tp) L0.push(linha(x,i,tp)); else if(x[1]===FOL_IND) LI.push(linha(x,i,'i')); });
+  /* filtros */
+  const opts = (id, vals, rot, todos) => { const el = $(id), v = el.value; el.innerHTML = `<option value="">${todos}</option>` + vals.map(k => `<option value="${esc(k)}">${esc(rot(k))}</option>`).join(''); el.value = vals.includes(v) ? v : ''; return el.value; };
+  const uniq = a => [...new Set(a)].sort((a,b) => a.localeCompare(b,'pt-BR',{numeric:true}));
+  const fo = opts('foorg', uniq(L0.concat(LI).map(z=>z.org)), o => o+' – '+nomeOrg(o), 'Todos os órgãos');
+  const fe = opts('foel', uniq(L0.map(z=>z.el)), e => e+' – '+nomeEl(A,e), 'Todos os elementos');
+  const ff = opts('fofon', uniq(L0.concat(LI).map(z=>z.f)), f => f+' – '+nomeFonte(f), 'Todas as fontes');
+  const L = L0.filter(z => (!fo || z.org===fo) && (!fe || z.el===fe) && (!ff || z.f===ff)), Lind = LI.filter(z => (!fo || z.org===fo) && (!ff || z.f===ff));
+  const S = (V,k) => V.reduce((s,z)=>s+(z[k]||0),0);
+  const ate = 'até '+MN[M-1]+(par===M?' (em aberto)':'');
+  const filtro = [fo && nomeOrg(fo), fe && nomeEl(A,fe), ff && ('fonte '+ff)].filter(Boolean).join(' · ');
+  $('fokt').textContent = 'Folha de pagamento ' + curY + (filtro ? ' · '+filtro : '');
+  const nS = L.filter(z=>z.sup>0.005).length, nR = L.filter(z=>z.red>0.005).length;
+  $('fokpis').innerHTML =
+    `<div class="kpi"><span class="label">Orçado atualizado</span><span class="v">${brl(S(L,'atu'))}</span><span class="c">Orçado inicial ${brl(S(L,'ini'))}</span></div>`+
+    `<div class="kpi"><span class="label">Empenhado ${ate}</span><span class="v">${brl(S(L,'acum'))}</span><span class="c">Inclui 13º salário de ${brl(S(L,'s13'))}</span></div>`+
+    `<div class="kpi"><span class="label">Saldo para empenho</span><span class="v">${brl(S(L,'saldo'))}</span><span class="c">Orçado atualizado − empenhado</span></div>`+
+    `<div class="kpi"><span class="label">Previsão até dezembro</span><span class="v">${brl(S(L,'prev'))}</span><span class="c">${folMet==='ant'?'Mesmo período do ano anterior × crescimento do ano':'Regra da planilha (meses + 13º + 1/3 de férias)'}</span></div>`+
+    `<div class="kpi"><span class="label">A suplementar</span><span class="v crit-t">${brl(S(L,'sup'))}</span><span class="c">${nS} dotaç${nS===1?'ão':'ões'} sem saldo para o resto do ano</span></div>`+
+    `<div class="kpi"><span class="label">A reduzir</span><span class="v">${brl(S(L,'red'))}</span><span class="c">${nR} dotaç${nR===1?'ão':'ões'} com sobra · saldo presumido líquido ${signed(brl(S(L,'sp')))}</span></div>`;
+  const emi = (A.emissoes||{})[String(M)] || '';
+  $('fopos').textContent = `Empenhado de janeiro a ${MN[M-1]} de ${curY}${par===M?' (mês em aberto)':''}${emi?'; relatório emitido em '+emi:''}. Base da previsão: ${B ? MN[B-1] : '–'} (último mês fechado). Prefeitura; AMR, IPPLAM e IAM entram quando houver os dados.`;
+  /* tabela por dotação */
+  $('fofilt').innerHTML = [['todas','Todas ('+L.length+')'],['sup','A suplementar ('+nS+')'],['red','A reduzir ('+nR+')']].map(([k,r_]) => `<button type="button" data-f="${k}" aria-pressed="${folFilt===k}">${r_}</button>`).join('');
+  const q = ($('foq').value||'').trim().toLowerCase();
+  let V = L.filter(z => folFilt==='sup' ? z.sup>0.005 : folFilt==='red' ? z.red>0.005 : true);
+  if(q) V = V.filter(z => (z.uo+' '+z.pa+' '+z.el+' '+z.f+' '+z.d+' '+nomeEl(A,z.el)+' '+nomeFonte(z.f)).toLowerCase().includes(q));
+  if(folOrd.k){ const k = folOrd.k; V.sort((a,b) => ((a[k]>b[k])-(a[k]<b[k]))*folOrd.d); }
+  $('focont').textContent = `${V.length} dotaç${V.length===1?'ão':'ões'} · valores em R$`;
+  const MM = folMes ? Array.from({length:M},(x,k)=>k) : [], reg = folMet==='reg';
+  const th = (k, r_, cls) => `<th${cls?` class="${cls}"`:''} data-k="${k}" style="cursor:pointer" title="Ordenar">${r_}${folOrd.k===k?(folOrd.d>0?' ▲':' ▼'):''}</th>`;
+  const vz = v => Math.abs(v) < 0.005 ? '<span class="z">–</span>' : fbt(v);
+  const ncol = 15 + MM.length + (reg?1:0);
+  $('fotab').innerHTML = `<thead><tr>${th('uo','Unidade','cod')}${th('pa','Proj./ativ.','cod')}${th('el','Despesa','cod')}${th('f','Fonte','cod')}${th('d','Descrição','nm')}${th('ini','Orçado inicial')}${th('atu','Orçado atualizado')}${MM.map(k=>`<th>Emp. ${MN[k].slice(0,3)}</th>`).join('')}${th('s13','13º salário')}${th('acum','Empenhado acumulado')}${th('saldo','Saldo para empenho')}${reg?th('fat','Fator'):''}${th('prev','Previsão até dez.')}${th('sp','Saldo presumido')}${th('sup','A suplementar')}${th('red','A reduzir')}</tr></thead><tbody>` +
+    (V.map(z => `<tr><td class="cod">${z.uo}</td><td class="cod">${z.pa}</td><td class="cod" title="${esc(nomeEl(A,z.el))}">${z.el}</td><td class="cod" title="${esc(nomeFonte(z.f))}">${z.f}</td><td class="nm">${esc(z.d)}</td><td>${vz(z.ini)}</td><td>${vz(z.atu)}</td>${MM.map(k=>`<td>${vz(z.sem[k])}</td>`).join('')}<td>${vz(z.s13)}</td><td>${vz(z.acum)}</td><td class="${z.saldo<-0.005?'crit-t':''}">${vz(z.saldo)}</td>${reg?`<td>${z.fat==null?'–':dec(z.fat,2)}</td>`:''}<td title="${esc(z.conta)}">${vz(z.prev)}</td><td class="${z.sp<-0.005?'crit-t':''}">${vz(z.sp)}</td><td class="${z.sup>0.005?'crit-t':''}">${vz(z.sup)}</td><td>${vz(z.red)}</td></tr>`).join('') || `<tr><td colspan="${ncol}">Nenhuma dotação com esses filtros.</td></tr>`) +
+    `</tbody><tfoot><tr class="tot"><td colspan="5">Total (${V.length})</td><td>${fbt(S(V,'ini'))}</td><td>${fbt(S(V,'atu'))}</td>${MM.map(k=>`<td>${fbt(V.reduce((s,z)=>s+z.sem[k],0))}</td>`).join('')}<td>${fbt(S(V,'s13'))}</td><td>${fbt(S(V,'acum'))}</td><td>${fbt(S(V,'saldo'))}</td>${reg?'<td></td>':''}<td>${fbt(S(V,'prev'))}</td><td>${fbt(S(V,'sp'))}</td><td>${fbt(S(V,'sup'))}</td><td>${fbt(S(V,'red'))}</td></tr></tfoot>`;
+  /* resumos por elemento, fonte ou órgão */
+  document.querySelectorAll('#foagr button').forEach(b => b.setAttribute('aria-pressed', b.dataset.a===folAgr));
+  const G = {}, CS = ['ini','atu','acum','s13','saldo','prev','sp','sup','red'];
+  L.forEach(z => { const k = folAgr==='el' ? z.el : folAgr==='fon' ? z.f : z.org; const g = G[k] || (G[k] = {k}); CS.forEach(c => g[c] = (g[c]||0) + z[c]); });
+  const nomeG = k => folAgr==='el' ? nomeEl(A,k) : folAgr==='fon' ? nomeFonte(k) : nomeOrg(k);
+  const GR = Object.values(G).sort((a,b) => a.k.localeCompare(b.k, 'pt-BR', {numeric:true}));
+  $('fores').innerHTML = `<thead><tr><th class="cod">${folAgr==='el'?'Elemento':folAgr==='fon'?'Fonte':'Órgão'}</th><th class="nm">Nome</th><th>Orçado inicial</th><th>Orçado atualizado</th><th>Empenhado acumulado</th><th>13º salário</th><th>Saldo para empenho</th><th>Previsão até dez.</th><th>Saldo presumido</th><th>A suplementar</th><th>A reduzir</th></tr></thead><tbody>` +
+    GR.map(g => `<tr><td class="cod">${g.k}</td><td class="nm">${esc(nomeG(g.k))}</td><td>${vz(g.ini)}</td><td>${vz(g.atu)}</td><td>${vz(g.acum)}</td><td>${vz(g.s13)}</td><td>${vz(g.saldo)}</td><td>${vz(g.prev)}</td><td class="${g.sp<-0.005?'crit-t':''}">${vz(g.sp)}</td><td class="${g.sup>0.005?'crit-t':''}">${vz(g.sup)}</td><td>${vz(g.red)}</td></tr>`).join('') +
+    `</tbody><tfoot><tr class="tot"><td colspan="2">Total</td>${CS.map(c => `<td>${fbt(GR.reduce((s,g)=>s+g[c],0))}</td>`).join('')}</tr></tfoot>`;
+  /* indenizações e restituições trabalhistas (3.1.90.94) */
+  $('foikpis').innerHTML = `<div class="kpi"><span class="label">Orçado atualizado</span><span class="v">${brl(S(Lind,'atu'))}</span><span class="c">Orçado inicial ${brl(S(Lind,'ini'))}</span></div><div class="kpi"><span class="label">Empenhado ${ate}</span><span class="v">${brl(S(Lind,'acum'))}</span></div><div class="kpi"><span class="label">Saldo para empenho</span><span class="v">${brl(S(Lind,'saldo'))}</span></div><div class="kpi"><span class="label">Previsão até dezembro</span><span class="v">${brl(S(Lind,'prev'))}</span><span class="c">Média mensal × meses que faltam</span></div><div class="kpi"><span class="label">Saldo presumido</span><span class="v${S(Lind,'sp')<-0.005?' crit-t':''}">${signed(brl(S(Lind,'sp')))}</span><span class="c">A suplementar ${brl(S(Lind,'sup'))} · a reduzir ${brl(S(Lind,'red'))}</span></div>`;
+  $('foitab').innerHTML = `<thead><tr><th class="cod">Unidade</th><th class="cod">Proj./ativ.</th><th class="cod">Fonte</th><th class="nm">Descrição</th><th>Orçado inicial</th><th>Orçado atualizado</th>${MM.map(k=>`<th>Emp. ${MN[k].slice(0,3)}</th>`).join('')}<th>Empenhado acumulado</th><th>Saldo para empenho</th><th>Previsão até dez.</th><th>Saldo presumido</th><th>A suplementar</th><th>A reduzir</th></tr></thead><tbody>` +
+    (Lind.map(z => `<tr><td class="cod">${z.uo}</td><td class="cod">${z.pa}</td><td class="cod" title="${esc(nomeFonte(z.f))}">${z.f}</td><td class="nm">${esc(z.d)}</td><td>${vz(z.ini)}</td><td>${vz(z.atu)}</td>${MM.map(k=>`<td>${vz(z.sem[k])}</td>`).join('')}<td>${vz(z.acum)}</td><td class="${z.saldo<-0.005?'crit-t':''}">${vz(z.saldo)}</td><td title="${esc(z.conta)}">${vz(z.prev)}</td><td class="${z.sp<-0.005?'crit-t':''}">${vz(z.sp)}</td><td class="${z.sup>0.005?'crit-t':''}">${vz(z.sup)}</td><td>${vz(z.red)}</td></tr>`).join('') || `<tr><td colspan="${12+MM.length}">Sem dotações de indenizações trabalhistas com esses filtros.</td></tr>`) +
+    `</tbody><tfoot><tr class="tot"><td colspan="4">Total (${Lind.length})</td><td>${fbt(S(Lind,'ini'))}</td><td>${fbt(S(Lind,'atu'))}</td>${MM.map(k=>`<td>${fbt(Lind.reduce((s,z)=>s+z.sem[k],0))}</td>`).join('')}<td>${fbt(S(Lind,'acum'))}</td><td>${fbt(S(Lind,'saldo'))}</td><td>${fbt(S(Lind,'prev'))}</td><td>${fbt(S(Lind,'sp'))}</td><td>${fbt(S(Lind,'sup'))}</td><td>${fbt(S(Lind,'red'))}</td></tr></tfoot>`;
+  $('rodape').textContent = `Fonte: Balancete da Despesa analítico (sistema contábil), ${curY}, com os desdobramentos. Dotações da Prefeitura nos elementos de pessoal.`;
+}
+/* colunas de identificação e orçado fixas ao rolar para o lado: posição de cada uma pela largura das anteriores */
+const folFixa = (id, n) => { const tb = $(id); if(!tb || !tb.tHead) return; const ths = [...tb.tHead.rows[0].cells].slice(0, n); let x = 0;
+  ths.forEach((c, i) => { tb.style.setProperty('--fl'+(i+1), x+'px'); x += c.getBoundingClientRect().width; }); tb.dataset.fixas = n; };
+{ const r0 = renderFolha; renderFolha = function(){ r0.apply(this, arguments); folFixa('fotab', 7); folFixa('foitab', 6); }; addEventListener('resize', () => { if(TAB==='folha'){ folFixa('fotab', 7); folFixa('foitab', 6); } }); }
+['foorg','foel','fofon'].forEach(id => $(id).addEventListener('change', () => renderFolha()));
+$('foq').addEventListener('input', () => renderFolha());
+$('fomet').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if(!b) return; folMet = b.dataset.m; try { localStorage.setItem('pfc-fmet', folMet); } catch(_){} renderFolha(); });
+$('fomes').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if(!b) return; folMes = b.dataset.v==='1'; try { localStorage.setItem('pfc-fmes', folMes?'1':'0'); } catch(_){} renderFolha(); });
+$('fofilt').addEventListener('click', e => { const b = e.target.closest('button[data-f]'); if(!b) return; folFilt = b.dataset.f; renderFolha(); });
+$('foagr').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if(!b) return; folAgr = b.dataset.a; renderFolha(); });
+$('fotab').addEventListener('click', e => { const h = e.target.closest('th[data-k]'); if(!h) return; const k = h.dataset.k; folOrd = folOrd.k===k ? {k, d:-folOrd.d} : {k, d: ['uo','pa','el','f','d'].includes(k) ? 1 : -1}; renderFolha(); });
+
+function refresh(){ $('recorte').hidden = ['divida','limites','metas','superavit'].includes(TAB); document.querySelector('header.pbar .controls').classList.toggle('sem-periodo', TAB==='superavit'); document.querySelector('header.pbar').classList.toggle('em-sup', TAB==='superavit'); if(TAB==='superavit'){ renderSup(); if(window.fresAtualiza) setTimeout(fresAtualiza); return; } $('mlbl').textContent = (TAB==='divida'||TAB==='limites') ? 'Posição no fim do' : 'Acumulado até'; if(TAB==='divida') renderDiv(); else if(TAB==='limites') renderLim(); else if(TAB==='metas') renderMet(); else if(TAB==='rxd') renderRxd(); else if(TAB==='prevsup') renderPrev(); else if(TAB==='folha') renderFolha(); else if(TAB==='despesa') renderDesp(); else { $('msel').disabled = false; render(); } if(window.fresAtualiza) setTimeout(fresAtualiza); }
 function show(){ let k=(location.hash||'#receita').slice(1); if(!document.querySelector('[data-sec="'+k+'"]')) k='receita'; const mudou = TAB!==k; TAB = k;
   document.querySelectorAll('[data-sec]').forEach(s=>s.hidden=s.dataset.sec!==k);
   const kn = k==='prevsup' ? 'superavit' : k; document.querySelectorAll('[data-nav]').forEach(a=>{a.classList.toggle('on',a.dataset.nav===kn); a.setAttribute('aria-current',a.dataset.nav===kn?'page':'false');});
