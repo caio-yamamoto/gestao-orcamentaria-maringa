@@ -412,6 +412,13 @@ body.menu-rec .side-pe a.ac:hover::after{content:attr(data-t);position:absolute;
   .lista > .card, .lista > .grpbox { margin: 12px 14px 0; }
   .lista #contagem { padding: 8px 14px 0; }
   .scroll { overflow-x: auto; position: relative; }
+  /* 17/12/2026: tabelas com barra de rolagem (sem páginas), altura limitada e títulos das colunas fixos ao rolar */
+  .scroll { max-height: min(65vh, 620px); overflow: auto; overscroll-behavior: contain; }
+  .scroll thead th { position: sticky; top: 0; z-index: 2; background: var(--panel); box-shadow: inset 0 -1px 0 var(--line); }
+  .scroll thead th:first-child { z-index: 4; }
+  .scroll tfoot td { position: sticky; bottom: 0; z-index: 1; background: var(--panel); box-shadow: inset 0 1px 0 var(--line); }
+  .scroll tfoot td:first-child { z-index: 3; }
+  #pager, #loa-pager, #d27-pager, #pg-pager { display: none !important; }
   table.rec { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
   table.rec th { background: var(--head); z-index: 1; text-align: left; font-weight: 600; color: var(--muted); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 7px 8px; border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); white-space: normal; vertical-align: bottom; }
   table.rec th.num { text-align: right; }
@@ -1205,6 +1212,7 @@ body.menu-rec .side-pe a.ac:hover::after{content:attr(data-t);position:absolute;
   const lanc = new Map(), grp = new Map(), novas = new Map(), dedm = new Map(), nomes = {}, dAj = new Map();
   const st = { ent: 'PMM', grupo: '', origem: '', sit: '', q: '', aberto: null, pag: 1, porPag: 20 };
   try { const s = JSON.parse(localStorage.getItem('prev27-filtros') || '{}'); Object.assign(st, { ent: s.ent || 'PMM', grupo: s.grupo || '', sit: s.sit || '', porPag: [10, 20, 50, 100].includes(s.porPag) ? s.porPag : 20, resumo: s.resumo || s.ent || 'PMM', soOrc: !!s.soOrc, indOculto: !!s.indOculto, unid: s.unid === 'r' ? 'r' : 'mi' }); if (st.sit === 'fora') st.sit = ''; } catch (e) {}
+  st.porPag = 1e9;   // 17/12/2026: tabelas com barra de rolagem, sem páginas (pedido do usuário)
   const guardar = () => { try { localStorage.setItem('prev27-filtros', JSON.stringify({ ent: st.ent, grupo: st.grupo, sit: st.sit, porPag: st.porPag, resumo: st.resumo, soOrc: st.soOrc, indOculto: st.indOculto, unid: st.unid })); } catch (e) {} };
 
   // ---------- modelo ----------
@@ -1485,6 +1493,7 @@ body.menu-rec .side-pe a.ac:hover::after{content:attr(data-t);position:absolute;
   // ================= Receita da LOA =================
   const loa = { ent: 'CONS', q: '', dif: false, pag: 1, porPag: 25 };
   try { Object.assign(loa, JSON.parse(localStorage.getItem('plat-loarec') || '{}'), { pag: 1 }); } catch (e) {}
+  loa.porPag = 1e9;   // sem páginas: barra de rolagem
   const guardarLoa = () => { try { localStorage.setItem('plat-loarec', JSON.stringify({ ent: loa.ent, dif: loa.dif, porPag: loa.porPag })); } catch (e) {} };
   function estPorNat() {   // estimativa atual (líquida das deduções) por entidade e natureza
     const M = new Map(); estModo(true);
@@ -3030,7 +3039,7 @@ body.menu-rec .side-pe a.ac:hover::after{content:attr(data-t);position:absolute;
     };
     const percorre = (m, lista) => { for (const x of (lista || ordenarNos(m))) { if (cont++ > LIM) return; const tf = x.filhos.size > 0; linha(x, tf); if (edAj && edAj.id === x.id) out.push(editorAj(x, cols.length + (mais ? 2 : 1))); if (tf && ab.has(x.id)) percorre(x.filhos); } };
     // páginas, como na lista da Previsão da Receita: contam as linhas do primeiro nível (com os níveis abertos abaixo delas)
-    const topo = ordenarNos(raiz), pp = [10, 20, 50, 100].includes(dz.porPag) ? dz.porPag : 20, pags = Math.max(1, Math.ceil(topo.length / pp));
+    const topo = ordenarNos(raiz), pp = 1e9,   /* sem páginas: barra de rolagem */ pags = Math.max(1, Math.ceil(topo.length / pp));
     dz.pg = Math.min(Math.max(1, dz.pg || 1), pags);
     const ini = (dz.pg - 1) * pp, fim = Math.min(topo.length, ini + pp);
     percorre(raiz, topo.slice(ini, fim));
@@ -4296,6 +4305,7 @@ body.menu-rec .side-pe a.ac:hover::after{content:attr(data-t);position:absolute;
   const ENT_PG = [['CONS', 'Consolidado'], ['PMM', 'Prefeitura'], ['CMM', 'Câmara'], ['MGAPREV', 'Maringá Previdência'], ['AMR', 'AMR'], ['IPPLAM', 'IPPLAM'], ['IAM', 'IAM']];
   const pg = { aba: 'rp', ent: 'CONS', q: '', pag: 1, porPag: 10, pct: false, bim: false, ed: null };
   try { Object.assign(pg, JSON.parse(localStorage.getItem('prev27-prog') || '{}'), { ed: null }); } catch (e) {}
+  pg.porPag = 1e9;   // sem páginas: barra de rolagem
   const guardarPg = () => { try { const { ed, ...x } = pg; localStorage.setItem('prev27-prog', JSON.stringify(x)); } catch (e) {} };
   let PG = null, pgP = null; const pgAj = new Map(); let verPg = 0; const cfgPg = { metodo: 'receita', origem: 'loa' };
   const NOMES_PREV = {}; const nomeNatPg = (n) => (PG && PG.nomesNat[n]) || NOMES_PREV[n] || '';
