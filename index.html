@@ -1465,8 +1465,11 @@ $('dedso').addEventListener('click', () => { dedSo = !dedSo; try { localStorage.
 /* ===================== COMPARATIVO COM O ANO ANTERIOR (aba Receita) ===================== */
 let modoC = 'mensal';
 const Z12 = () => new Array(12).fill(0);
+/* ano anterior para comparar/projetar: anos do portal ou, se não houver, o histórico da view (2023, 2024: só realizado, sem previsto) */
+function anoAnt(y){ if(DATA.anos[y]) return DATA.anos[y]; const H = DATA.historico && DATA.historico[y]; if(!H) return null;
+  return H._w || (H._w = {meses:H.meses, parcial:null, semPrev:true, itens:H.itens.map(([f,c,r]) => [f,c,Z12(),r])}); }
 function dadosCmp(){
-  const A = DATA.anos[curY], py = String(+curY-1), B = DATA.anos[py];
+  const A = DATA.anos[curY], py = String(+curY-1), B = anoAnt(py);
   if(!B) return {erro:`Não há dados de ${py} para comparar com ${curY}. Anos disponíveis: ${YEARS.join(', ')}.`};
   const mC = A.parcial === curM ? curM - 1 : curM;     // mês em aberto fica fora das variações
   if(mC < 1) return {erro:`${capP(MN[0])} de ${curY} ainda está em aberto: o comparativo começa quando houver um mês fechado.`};
@@ -1481,11 +1484,11 @@ function desenharCmp(){
   const D = dadosCmp();
   $('cvazio').hidden = !D.erro; $('ccorpo').hidden = !!D.erro; $('cmpsec2').hidden = !!D.erro;
   if(D.erro){ $('cvazio').textContent = D.erro; $('tcmp').innerHTML = ''; return; }
-  const {t, o, py, mC, A, nB, nA} = D, per = mC === 1 ? MN[0] : `janeiro a ${MN[mC-1]}`, aberto = A.parcial === curM;
+  const {t, o, py, mC, A, B, nB, nA} = D, ob = v => B.semPrev ? '–' : brl(v), per = mC === 1 ? MN[0] : `janeiro a ${MN[mC-1]}`, aberto = A.parcial === curM;
   const a0 = sumTo(t.prev, mC), a1 = sumTo(t.real, mC), dv = a1 - a0, o0 = sumTo(o.prev, 12), o1 = sumTo(o.real, 12);
   $('cmpt').textContent = `${curY} × ${py}`;
   $('ckpis').innerHTML =
-    `<div class="kpi"><span class="label">Arrecadado em ${py}</span><span class="v">${brl(a0)}</span><span class="c">${capP(per)} · orçado no ano: ${brl(o0)}</span></div>`+
+    `<div class="kpi"><span class="label">Arrecadado em ${py}</span><span class="v">${brl(a0)}</span><span class="c">${capP(per)} · orçado no ano: ${ob(o0)}</span></div>`+
     `<div class="kpi"><span class="label">Arrecadado em ${curY}</span><span class="v">${brl(a1)}</span><span class="c">${capP(per)} · orçado no ano: ${brl(o1)}${aberto ? `<br>${capP(MN[curM-1])} em aberto, fora da comparação` : ''}</span></div>`+
     `<div class="kpi r"><span class="label">Variação</span><span class="v ${dv>=0?'good-t':'crit-t'}">${signed(brl(dv))}</span><span class="c"><b class="${dv>=0?'good-t':'crit-t'}">${a0 ? signed(pct(dv/Math.abs(a0)*100)) : '–'}</b> em relação a ${py}</span></div>`;
   graficoC(t, py, mC, nB);
@@ -1495,13 +1498,13 @@ function desenharCmp(){
     const r0 = i < nB ? t.prev[i] : null, r1 = i < nA ? t.real[i] : null, fecha = i < mC;
     if(fecha){ ac0 += r0 || 0; ac1 += r1 || 0; }
     const d = fecha && r0 != null ? r1 - r0 : null, dac = fecha ? ac1 - ac0 : null;
-    L.push(`<tr class="${i >= mC ? 'fut' : ''}"><td class="nm">${capP(MN[i])}${aberto && i === curM-1 ? ' <span class="cd">em aberto</span>' : ''}</td><td class="orc">${brl(o.prev[i])}</td><td>${r0 == null ? '–' : brl(r0)}</td><td class="orc">${brl(o.real[i])}</td><td>${r1 == null ? '–' : brl(r1)}</td>`+
+    L.push(`<tr class="${i >= mC ? 'fut' : ''}"><td class="nm">${capP(MN[i])}${aberto && i === curM-1 ? ' <span class="cd">em aberto</span>' : ''}</td><td class="orc">${ob(o.prev[i])}</td><td>${r0 == null ? '–' : brl(r0)}</td><td class="orc">${brl(o.real[i])}</td><td>${r1 == null ? '–' : brl(r1)}</td>`+
       `<td class="${d == null ? 'mut' : corVar(d, r0)}">${d == null ? '–' : signed(brl(d))}</td><td class="${d == null ? 'mut' : corVar(d, r0)}">${d == null ? '–' : varP(r1, r0)}</td><td class="${dac == null ? 'mut' : corVar(dac, ac0)}">${dac == null ? '–' : varP(ac1, ac0)}</td></tr>`);
   }
   const so0 = sumTo(o.prev, mC), so1 = sumTo(o.real, mC);
   $('tcmp').innerHTML = `<thead><tr><th class="nm">Mês</th><th class="orc">Orçado ${py}</th><th>Arrecadado ${py}</th><th class="orc">Orçado ${curY}</th><th>Arrecadado ${curY}</th><th>Variação</th><th>Variação %</th><th>Variação acumulada %</th></tr></thead><tbody>${L.join('')}</tbody>`+
-    `<tfoot><tr class="tot"><td class="nm">${capP(per)}</td><td class="orc">${brl(so0)}</td><td>${brl(a0)}</td><td class="orc">${brl(so1)}</td><td>${brl(a1)}</td><td class="${corVar(dv,a0)}">${signed(brl(dv))}</td><td class="${corVar(dv,a0)}">${varP(a1,a0)}</td><td></td></tr>`+
-    `<tr class="tot ano"><td class="nm">Ano todo</td><td class="orc">${brl(o0)}</td><td>${nB === 12 ? brl(sumTo(t.prev,12)) : '–'}</td><td class="orc">${brl(o1)}</td><td>–</td><td></td><td></td><td></td></tr></tfoot>`;
+    `<tfoot><tr class="tot"><td class="nm">${capP(per)}</td><td class="orc">${ob(so0)}</td><td>${brl(a0)}</td><td class="orc">${brl(so1)}</td><td>${brl(a1)}</td><td class="${corVar(dv,a0)}">${signed(brl(dv))}</td><td class="${corVar(dv,a0)}">${varP(a1,a0)}</td><td></td></tr>`+
+    `<tr class="tot ano"><td class="nm">Ano todo</td><td class="orc">${ob(o0)}</td><td>${nB === 12 ? brl(sumTo(t.prev,12)) : '–'}</td><td class="orc">${brl(o1)}</td><td>–</td><td></td><td></td><td></td></tr></tfoot>`;
 }
 /* gráfico: ano anterior (barra larga, clara) e ano escolhido (barra estreita, escura), mês a mês ou acumulado */
 function graficoC(t, py, mC, nB){
@@ -1611,7 +1614,7 @@ function exCred(m){ const CR = CRED.anos && CRED.anos[curY]; if(!CR) return null
     d.rec.forEach(([f,c,v]) => { if(!passa([f,c])) return; usou = true; F[f] = (F[f]||0)+v; const k = f+'|'+c; N[k] = (N[k]||0)+v; }); if(usou) n++; });
   return {F, N, CR, n}; }
 /* projeção do ano: base no último mês fechado até o mês escolhido; meses restantes vêm do ano anterior */
-function exProj(m){ const A = DATA.anos[curY], A0 = DATA.anos[String(+curY-1)]; if(!A0 || A0.meses<12 || (m>=12 && A.parcial!==12)) return null;
+function exProj(m){ const A = DATA.anos[curY], A0 = anoAnt(String(+curY-1)); if(!A0 || A0.meses<12 || (m>=12 && A.parcial!==12)) return null;
   const L = A.parcial===m ? m-1 : m; if(L<1) return null; const map = {}; A0.itens.forEach(([f,c,p,r]) => { map[f+'|'+c] = r; });
   return {L, map, py:String(+curY-1)}; }
 const exPassa = (f,c) => { if(!exQ) return true; const t = exNorm(exQ); return (c && (exNorm(nomeNat(c)).includes(t) || c.includes(exQ) || curtoC(c).includes(exQ))) || f.includes(exQ) || exNorm(nomeFonte(f)).includes(t); };
