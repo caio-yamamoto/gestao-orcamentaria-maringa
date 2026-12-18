@@ -397,6 +397,12 @@ table.clean td.pt{color:var(--muted);padding-left:4px;font-size:.8rem}table.clea
 #evosec .right{display:flex;gap:8px;flex-wrap:wrap}
 #evochips{margin:4px 0 12px;align-items:center}
 #tevo{font-size:12.5px}
+#pdasec .right{display:flex;gap:8px}
+#pdachips{margin:4px 0 12px;align-items:center}
+#tpdaa,#tpdar{font-size:12.5px}
+#tpdaa th,#tpdar th{white-space:normal}
+#tpdaa th,#tpdaa td,#tpdar th,#tpdar td{padding-left:6px;padding-right:6px}
+#tpdar td.nm{min-width:260px}
 #tevo th,#tevo td{padding-left:6px;padding-right:6px}
 #tevo th{white-space:normal}
 #exsec .tablebox.rolagem{max-height:min(55vh,460px)}
@@ -803,7 +809,7 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
       <div class="prog" id="prog"></div>
     </div>
 
-    <nav class="subtabs" data-aba="receita" role="tablist" aria-label="Seções"><button type="button" role="tab" data-s="geral">Visão geral</button><button type="button" role="tab" data-s="nat">Por natureza</button><button type="button" role="tab" data-s="evo">Série histórica</button><button type="button" role="tab" data-s="exc">Excesso de arrecadação</button></nav>
+    <nav class="subtabs" data-aba="receita" role="tablist" aria-label="Seções"><button type="button" role="tab" data-s="geral">Visão geral</button><button type="button" role="tab" data-s="nat">Por natureza</button><button type="button" role="tab" data-s="evo">Série histórica</button><button type="button" role="tab" data-s="pda">Principal e dívida ativa</button><button type="button" role="tab" data-s="exc">Excesso de arrecadação</button></nav>
 
     <div class="sec" data-sub="geral">
       <div class="sec-h"><h2 id="ct">Previsto e realizado</h2><button type="button" class="info" id="cinfo" aria-label="Sobre o gráfico">i</button>
@@ -838,6 +844,21 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
       <div class="chart" id="evoch"></div></div>
       <div id="evotab" hidden><p class="note" id="evot2">Valores em R$. Variação = em relação ao ano anterior, no mesmo período; deduções em % da receita bruta. Em verde, crescimento acima de 5%; em vermelho, queda acima de 5%.</p>
       <div class="tablebox"><table class="clean" id="tevo"></table></div></div>
+    </div>
+
+    <div class="sec" data-sub="pda" id="pdasec">
+      <div class="sec-h"><h2 id="pdat">Principal, multas e dívida ativa</h2><button type="button" class="info" data-tip="Separa a arrecadação pelo tipo indicado no 7º nível da natureza da receita: principal (1), multas e juros (2), dívida ativa (3) e dívida ativa – multas e juros (4). Só as receitas que têm cobrança de multa ou dívida ativa (impostos, taxas, contribuições, multas); transferências ficam de fora. Período: janeiro até o mês do “Acumulado até”, em todos os anos (dezembro = ano inteiro). Receita líquida (depois das deduções). Segue também os filtros da página." aria-label="Sobre principal e dívida ativa">i</button>
+        <div class="right"><div class="seg2" id="pdagt" role="group" aria-label="Ver como"><button type="button" data-v="graf" aria-pressed="true">Gráfico</button><button type="button" data-v="tab" aria-pressed="false">Tabela</button></div></div></div>
+      <div class="chips" id="pdachips" role="group" aria-label="Receita"></div>
+      <div class="kpis" id="pdakpis"></div>
+      <div id="pdagraf"><div class="legend" id="pdalg"></div><div class="chart" id="pdach"></div></div>
+      <div id="pdatab" hidden><p class="note">Valores em R$. Dívida ativa = dívida ativa + dívida ativa – multas e juros.</p>
+      <div class="tablebox"><table class="clean" id="tpdaa"></table></div></div>
+    </div>
+    <div class="sec" data-sub="pda">
+      <div class="sec-h"><h2 id="pdat2">Por receita</h2><button type="button" class="info" data-tip="Receitas do exercício escolhido no topo, no mesmo período, com cada tipo; ordenadas pelo total. A variação compara a dívida ativa (com multas e juros) com o mesmo período do ano anterior." aria-label="Sobre a tabela por receita">i</button></div>
+      <p class="note">Valores em R$.</p>
+      <div class="tablebox rolagem"><table class="clean" id="tpdar"></table></div>
     </div>
 
     <div class="sec" data-sub="exc" id="exsec">
@@ -1346,7 +1367,7 @@ function render(){
   $('mini').innerHTML = DEST.map(([n,pre]) => { const o = zero(); A.itens.forEach(it => { if(it[1].startsWith(pre+'.') && passa(it,{receita:true,nat:true})){ add(o.prev,it[2]); add(o.real,it[3]); } });
     const p = sumTo(o.prev,m), r = sumTo(o.real,m), q = ratio(r,p);
     return `<button type="button" class="mc" data-p="${pre}" aria-pressed="${SEL.has(pre)}"><span class="n">${n}</span><span class="v">${brl(r)}</span><div class="bar" role="img" aria-label="${pct(q)} do previsto"><i style="width:${Math.max(0,Math.min(120,q||0))/1.2}%"></i><b style="left:${100/1.2}%"></b></div><span class="p">${pct(q)} de ${short(p)} previstos</span></button>`; }).join('');
-  desenharNat(); desenharMes(); desenharExc(); desenharEvo(); if(typeof aplicaGvis==='function' && gVis==='tab') aplicaGvis();
+  desenharNat(); desenharMes(); desenharExc(); desenharEvo(); desenharPda(); if(typeof aplicaGvis==='function' && gVis==='tab') aplicaGvis();
   $('rodape').textContent = `Fontes: ${A.origem==='view' ? 'view de receita realizada mensal (vw_receita_realizada_mensal)' : 'relatórios "Receita Realizada por Fonte" de cada mês'} e previsão orçamentária por fonte e natureza de ${curY}, do sistema contábil. Nomes das naturezas do Quadro das Receitas por Natureza, com acentuação ajustada.`;
   if($('det').open) desenharDet();
 }
@@ -1469,6 +1490,85 @@ const pb = (v, b) => b ? dec(v/b*100, 2) + '%' : '–';   // % da receita bruta,
 function evoAnoCor(i, n){ const C = ['#e07b39','#2a9d8f','#b0559e','#8c96a3','#c9a63a']; return i===n-1 ? 'var(--s1)' : C[(n-2-i) % C.length]; }
 $('evogt').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if(!b) return; evoGT = b.dataset.v; try { localStorage.setItem('pfc-evogt', evoGT); } catch(x){} desenharEvo(); });
 $('evochips').addEventListener('click', e => { const b = e.target.closest('.chip'); if(!b) return; alternar(e, b.dataset.p); render(); });
+
+/* ===================== PRINCIPAL E DÍVIDA ATIVA (aba Receita, 18/12/2026) ===================== */
+const PTIPOS = [['1','Principal','var(--s1)'],['2','Multas e juros','#e07b39'],['3','Dívida ativa','#8a6bbf'],['4','Dívida ativa – multas e juros','#c9a63a']];
+const PDACH = [['Todas',''],['IPTU','1.1.1.2.50'],['ISS','1.1.1.4.51'],['ITBI','1.1.1.2.53'],['Taxa de lixo','1.1.2.2.53'],['Taxas de fiscalização','1.1.2.1.01'],['COSIP','1.2.4.1.50'],['Multas','1.9.1.1.01']];
+let pdaGT = 'graf', pdaSel = ''; try { if(localStorage.getItem('pfc-pdagt')==='tab') pdaGT = 'tab'; } catch(e){}
+const pdaBase = c => c.split('.').slice(0,6).join('.');
+let PDACOB = null;   // naturezas (6 níveis) com cobrança: têm tipo 2, 3 ou 4 em algum ano
+function pdaCob(){ if(PDACOB) return PDACOB; PDACOB = new Set();
+  const vai = c => { if('234'.includes(c.split('.')[6])) PDACOB.add(pdaBase(c)); };
+  Object.values(DATA.anos).forEach(A => A.itens.forEach(it => vai(it[1]))); Object.values(DATA.historico||{}).forEach(H => H.itens.forEach(it => vai(it[1])));
+  return PDACOB; }
+function desenharPda(){
+  const cob = pdaCob(), nM = curM, per = nM===12 ? 'ano inteiro' : nM===1 ? 'janeiro' : `janeiro a ${MN[nM-1]}`;
+  const ys = [...new Set([...Object.keys(DATA.historico||{}), ...YEARS])].filter(y => +y <= +curY).sort();
+  const ok = c => cob.has(pdaBase(c)) && (!pdaSel || c.startsWith(pdaSel+'.'));
+  const porRec = {};   // ano -> base -> [4]
+  const S = ys.map(y => { const A = DATA.anos[y], H = !A && DATA.historico[y], n = Math.min(nM, A ? A.meses : H.meses), v = [0,0,0,0], R = porRec[y] = {};
+    (A ? A.itens : H.itens).forEach(it => { if(!passa(it) || !ok(it[1])) return; const ti = '1234'.indexOf(it[1].split('.')[6]); if(ti<0) return;
+      const x = sumTo(A ? it[3] : it[2], n); v[ti] += x; const b = pdaBase(it[1]); (R[b] = R[b] || [0,0,0,0])[ti] += x; });
+    const tot = v.reduce((s,x)=>s+x,0), da = v[2]+v[3];
+    return {y, v, tot, da, inc: (A && A.parcial && A.parcial <= nM) || (A ? A.meses : H.meses) < nM, meses: A ? A.meses : H.meses}; });
+  S.forEach((s,i) => { const p = S[i-1]; s.vt = p && p.tot ? (s.tot-p.tot)/Math.abs(p.tot)*100 : null; s.vda = p && p.da ? (s.da-p.da)/Math.abs(p.da)*100 : null; });
+  const nmSel = (PDACH.find(c => c[1]===pdaSel)||['Todas'])[0], filtro = resumoFiltro();
+  $('pdat').textContent = 'Principal, multas e dívida ativa' + (pdaSel ? ' · '+nmSel : '') + (filtro ? ' · '+filtro : '');
+  $('pdachips').innerHTML = `<span class="note">Receita:</span>` + PDACH.map(([n,pre]) => `<button type="button" class="chip" data-p="${pre}" aria-pressed="${pre===pdaSel}">${n}</button>`).join('');
+  const tabE = pdaGT==='tab'; $('pdagraf').hidden = tabE; $('pdatab').hidden = !tabE;
+  document.querySelectorAll('#pdagt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v===pdaGT));
+  const a = S[S.length-1], b = S[S.length-2], cv = v => v==null ? '' : v>5 ? 'good-t' : v<-5 ? 'crit-t' : '';
+  const k = (l,v,c,cl) => `<div class="kpi${cl||''}"><span class="label">${l}</span><span class="v">${v}</span><span class="c">${c}</span></div>`;
+  const pq = (x,t) => t ? dec(x/t*100, 1)+'%' : '–';
+  const quando = capP(per) + ' de ' + a.y + (a.inc ? ` (até ${MN[a.meses-1]}, em andamento)` : '');
+  $('pdakpis').innerHTML = k('Principal', brl(a.v[0]), `${pq(a.v[0],a.tot)} do total · ${quando}`, ' r') +
+    k('Multas e juros', brl(a.v[1]), `${pq(a.v[1],a.tot)} do total`) +
+    k('Dívida ativa', brl(a.da), `${pq(a.da,a.tot)} do total · principal ${short(a.v[2])} + multas e juros ${short(a.v[3])}`) +
+    k(`Dívida ativa ${b ? b.y+' → '+a.y : ''}`, `<span class="${cv(a.vda)}">${a.vda==null ? '–' : signed(pct(a.vda))}</span>`, b ? `${signed(brl(a.da-b.da))} no mesmo período` : '');
+  const v = x => brl(x).replace(/R\$\s?/,''), vp = x => x==null ? '–' : signed(pct(x));
+  // tabela ano a ano
+  $('tpdaa').innerHTML = `<thead><tr><th class="left">Ano</th>${PTIPOS.map(p => `<th>${p[1]}</th>`).join('')}<th>Total</th><th>Var. %</th><th>Dívida ativa % do total</th><th>Var. dívida ativa</th></tr></thead><tbody>` +
+    S.map(s => `<tr${s===a?' class="sel"':''}><td class="left">${s.y}${s.inc?' <span class="note">(até '+MN[s.meses-1]+')</span>':''}</td>${s.v.map(x => `<td>${v(x)}</td>`).join('')}<td><b>${v(s.tot)}</b></td><td class="${cv(s.vt)}">${vp(s.vt)}</td><td>${pq(s.da,s.tot)}</td><td class="${cv(s.vda)}">${vp(s.vda)}</td></tr>`).join('') + '</tbody>';
+  // tabela por receita (exercício escolhido)
+  const RA = porRec[a.y], RB = b ? porRec[b.y] : {}, linhas = Object.entries(RA).map(([bs,x]) => ({bs, x, t: x.reduce((s,y)=>s+y,0)})).filter(l => Math.abs(l.t) > 0.005).sort((p,q) => q.t-p.t);
+  $('pdat2').textContent = `Por receita · ${per} de ${a.y}` + (pdaSel ? ' · '+nmSel : '');
+  const tot4 = [0,0,0,0]; linhas.forEach(l => l.x.forEach((y,i) => tot4[i]+=y)); const totT = tot4.reduce((s,y)=>s+y,0);
+  $('tpdar').innerHTML = `<thead><tr><th class="nm">Receita</th>${PTIPOS.map(p => `<th>${p[1]}</th>`).join('')}<th>Total</th><th>Dívida ativa % do total</th><th>Var. dívida ativa</th></tr></thead><tbody>` +
+    (linhas.length ? linhas.map(l => { const da = l.x[2]+l.x[3], ob = RB[l.bs], dab = ob ? ob[2]+ob[3] : 0, vr = dab ? (da-dab)/Math.abs(dab)*100 : null;
+      return `<tr><td class="nm">${esc(nomeNat(l.bs+'.0.00.00.00.00.00.'))} <span class="note">${l.bs}</span></td>${l.x.map(y => `<td>${y ? v(y) : '–'}</td>`).join('')}<td><b>${v(l.t)}</b></td><td>${pq(da,l.t)}</td><td class="${cv(vr)}">${vp(vr)}</td></tr>`; }).join('')
+      : `<tr><td colspan="8">Nenhuma receita com estes filtros.</td></tr>`) +
+    `<tr class="tot"><td class="nm">Total</td>${tot4.map(y => `<td>${v(y)}</td>`).join('')}<td>${v(totT)}</td><td>${pq(tot4[2]+tot4[3],totT)}</td><td></td></tr></tbody>`;
+  if(!tabE) graficoPda(S);
+}
+function graficoPda(S){
+  const el = $('pdach');
+  $('pdalg').innerHTML = PTIPOS.map(p => `<span><i class="sw" style="background:${p[2]}"></i>${p[1]}</span>`).join('');
+  drawers.pda = function(){
+    const W = Math.max(280, el.clientWidth), H = 300, m = {l:58,r:14,t:30,b:26};
+    const top = Math.max(1, ...S.map(s => s.tot)), {step,max} = eixo(top), y = v => H-m.b - Math.max(0,v)/max*(H-m.t-m.b);
+    let g = '';
+    for(let t=0;t<=max+1;t+=step) g += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" style="stroke:var(--line)"/><text x="${m.l-6}" y="${y(t)+4}" text-anchor="end" font-size="11" style="fill:var(--muted)">${tk(t)}</text>`;
+    const bw = (W-m.l-m.r)/S.length, cw = Math.min(90, bw*0.5);
+    S.forEach((s,i) => { const x = m.l + bw*i + (bw-cw)/2; let base = 0;
+      s.v.forEach((val,j) => { if(val<=0) return; const y0 = y(base), y1 = y(base+val); g += `<rect x="${x}" y="${y1}" width="${cw}" height="${Math.max(0.5,y0-y1)}" style="fill:${PTIPOS[j][2]}"/>`; base += val; });
+      const yt = y(base);
+      g += `<text x="${x+cw/2}" y="${yt-16}" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--ink)">${tk(s.tot)}</text>`;
+      g += `<text x="${x+cw/2}" y="${yt-3}" text-anchor="middle" font-size="11" style="fill:var(--muted)">dív. ativa ${s.tot ? dec(s.da/s.tot*100,1) : 0}%</text>`;
+      g += `<text x="${x+cw/2}" y="${H-8}" text-anchor="middle" font-size="12" style="fill:var(--ink-2)">${s.y}${s.inc?'*':''}</text>`;
+      g += `<rect data-i="${i}" x="${m.l+bw*i}" y="0" width="${bw}" height="${H}" fill="transparent"/>`; });
+    g += `<line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}" style="stroke:var(--line-2)"/>`;
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico da arrecadação por tipo (principal, multas e juros, dívida ativa); os valores estão na tabela">${g}</svg><div class="tip" hidden></div>`;
+    const tip = el.querySelector('.tip');
+    el.querySelectorAll('rect[data-i]').forEach(r => { const s = S[+r.dataset.i];
+      r.addEventListener('mouseenter', () => { tip.innerHTML = `<strong>${s.y}${s.inc?' (até '+MN[s.meses-1]+')':''}</strong>` + PTIPOS.map((p,j) => `<br>${p[1]}: ${brl(s.v[j])} (${pb(s.v[j],s.tot)})`).join('') + `<br><b>Total: ${brl(s.tot)}</b>` + (s.vda!=null ? `<br>Dívida ativa: ${signed(pct(s.vda))} sobre o ano anterior` : '');
+        tip.hidden = false; const bb = r.getBBox(); tip.style.left = Math.min(Math.max(bb.x+bb.width/2,140),W-140)+'px'; tip.style.top = '40px'; });
+      r.addEventListener('mouseleave', () => tip.hidden = true); });
+  };
+  drawers.pda();
+  if(!drawers.pobs){ drawers.pobs = true; new ResizeObserver(()=>drawers.pda && drawers.pda()).observe(el); }
+}
+$('pdagt').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if(!b) return; pdaGT = b.dataset.v; try { localStorage.setItem('pfc-pdagt', pdaGT); } catch(x){} desenharPda(); });
+$('pdachips').addEventListener('click', e => { const b = e.target.closest('.chip'); if(!b) return; pdaSel = b.dataset.p === pdaSel ? '' : b.dataset.p; desenharPda(); });
 
 /* ===================== ANO ANTERIOR (comparações e projeções) ===================== */
 const Z12 = () => new Array(12).fill(0);
