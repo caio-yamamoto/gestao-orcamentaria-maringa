@@ -402,7 +402,10 @@ table.clean td.pt{color:var(--muted);padding-left:4px;font-size:.8rem}table.clea
 #tpdaa,#tpdar{font-size:12.5px}
 #tpdaa th,#tpdar th{white-space:normal}
 #tpdaa th,#tpdaa td,#tpdar th,#tpdar td{padding-left:6px;padding-right:6px}
-#tpdar td.nm{min-width:260px}
+#tpdaa,#tpdar{table-layout:fixed;width:100%}
+#tpdaa th:first-child{width:15%}
+#tpdar th:first-child{width:28%}
+#tpdar td.nm{overflow-wrap:anywhere}
 #tevo th,#tevo td{padding-left:6px;padding-right:6px}
 #tevo th{white-space:normal}
 #exsec .tablebox.rolagem{max-height:min(55vh,460px)}
