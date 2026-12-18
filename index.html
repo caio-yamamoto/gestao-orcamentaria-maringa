@@ -393,6 +393,11 @@ table.clean td.pt{color:var(--muted);padding-left:4px;font-size:.8rem}table.clea
 #exsec .fcod{font-variant-numeric:tabular-nums;font-weight:650;margin-right:6px}
 #exsec td.mut{color:var(--muted)}
 #exsec td.vazio{padding:18px;color:var(--muted);text-align:left}
+#tded td.nm,#tded th.nm{min-width:190px}
+#tded,#tdedm{font-size:13px}
+#tded th,#tded td{padding-left:8px;padding-right:8px}
+#tded td.cod,#tded th.cod{width:1%;white-space:nowrap;min-width:115px}
+#tded th,#tdedm th{white-space:normal}
 #exsec .tablebox.rolagem{max-height:min(55vh,460px)}
 #exsec .tablebox.rolagem.curta{max-height:min(40vh,320px)}
 #exsec .tablebox.rolagem tr.tot td{box-shadow:inset 0 2px 0 var(--line-2),0 10px 0 var(--surface)}
@@ -802,7 +807,7 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
       <div class="prog" id="prog"></div>
     </div>
 
-    <nav class="subtabs" data-aba="receita" role="tablist" aria-label="Seções"><button type="button" role="tab" data-s="geral">Visão geral</button><button type="button" role="tab" data-s="nat">Por natureza</button><button type="button" role="tab" data-s="cmp">Comparativo anual</button><button type="button" role="tab" data-s="mes">Mês a mês</button><button type="button" role="tab" data-s="exc">Excesso de arrecadação</button></nav>
+    <nav class="subtabs" data-aba="receita" role="tablist" aria-label="Seções"><button type="button" role="tab" data-s="geral">Visão geral</button><button type="button" role="tab" data-s="nat">Por natureza</button><button type="button" role="tab" data-s="cmp">Comparativo anual</button><button type="button" role="tab" data-s="mes">Mês a mês</button><button type="button" role="tab" data-s="ded">Bruta e deduções</button><button type="button" role="tab" data-s="exc">Excesso de arrecadação</button></nav>
 
     <div class="sec" data-sub="geral">
       <div class="sec-h"><h2 id="ct">Previsto e realizado</h2><button type="button" class="info" id="cinfo" aria-label="Sobre o gráfico">i</button>
@@ -843,6 +848,23 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
       <div class="sec-h"><h2>Mês a mês</h2><button type="button" class="info" data-tip="A lupa ao lado da diferença abre o detalhamento do mês: quais naturezas de receita ficaram acima ou abaixo do previsto." aria-label="Sobre a tabela mês a mês">i</button>
         <div class="right"><button type="button" class="btn" id="mesmais" aria-pressed="false">Mais colunas</button></div></div>
       <div class="tablebox"><table class="clean" id="tmes"></table></div>
+    </div>
+
+    <div class="sec" data-sub="ded" id="dedsec">
+      <div class="sec-h"><h2 id="dedt">Receita bruta e deduções</h2><button type="button" class="info" data-tip="Da view de receita realizada do sistema contábil (vw_receita_realizada_mensal). Receita bruta = o que foi lançado como receita; deduções = renúncia, restituições, descontos concedidos, retenção para o FUNDEB e outras deduções; receita líquida = bruta − deduções, o mesmo realizado das outras seções. Segue os filtros da página e o mês escolhido (acumulado)." aria-label="Sobre a receita bruta e as deduções">i</button>
+        <div class="right"><button type="button" class="btn" id="dedso" aria-pressed="true">Só receitas com dedução</button></div></div>
+      <div id="dedvazio" class="note" hidden></div>
+      <div id="dedcorpo">
+      <div class="kpis" id="dedkpis"></div>
+      <div class="tools"><button class="btn" type="button" id="dedabre">Abrir tudo</button><button class="btn" type="button" id="dedfecha">Recolher</button></div>
+      <p class="note">Valores em R$.</p>
+      <div class="tablebox rolagem"><table class="clean tree" id="tded"></table></div>
+      </div>
+    </div>
+    <div class="sec" data-sub="ded" id="dedsec2">
+      <div class="sec-h"><h2 id="dedt2">Deduções mês a mês</h2><button type="button" class="info" data-tip="Valores de cada mês, com os filtros da página. O mês em aberto vai até a data em que a view foi gerada." aria-label="Sobre as deduções mês a mês">i</button></div>
+      <p class="note">Valores em R$.</p>
+      <div class="tablebox"><table class="clean" id="tdedm"></table></div>
     </div>
 
     <div class="sec" data-sub="exc" id="exsec">
@@ -1351,8 +1373,8 @@ function render(){
   $('mini').innerHTML = DEST.map(([n,pre]) => { const o = zero(); A.itens.forEach(it => { if(it[1].startsWith(pre+'.') && passa(it,{receita:true,nat:true})){ add(o.prev,it[2]); add(o.real,it[3]); } });
     const p = sumTo(o.prev,m), r = sumTo(o.real,m), q = ratio(r,p);
     return `<button type="button" class="mc" data-p="${pre}" aria-pressed="${SEL.has(pre)}"><span class="n">${n}</span><span class="v">${brl(r)}</span><div class="bar" role="img" aria-label="${pct(q)} do previsto"><i style="width:${Math.max(0,Math.min(120,q||0))/1.2}%"></i><b style="left:${100/1.2}%"></b></div><span class="p">${pct(q)} de ${short(p)} previstos</span></button>`; }).join('');
-  desenharNat(); desenharMes(); desenharExc(); desenharCmp();
-  $('rodape').textContent = `Fontes: relatórios "Receita Realizada por Fonte" de cada mês e previsão orçamentária por fonte e natureza de ${curY}, do sistema contábil. Nomes das naturezas do Quadro das Receitas por Natureza, com acentuação ajustada.`;
+  desenharNat(); desenharMes(); desenharExc(); desenharCmp(); desenharDed();
+  $('rodape').textContent = `Fontes: ${A.origem==='view' ? 'view de receita realizada mensal (vw_receita_realizada_mensal)' : 'relatórios "Receita Realizada por Fonte" de cada mês'} e previsão orçamentária por fonte e natureza de ${curY}, do sistema contábil. Nomes das naturezas do Quadro das Receitas por Natureza, com acentuação ajustada.`;
   if($('det').open) desenharDet();
 }
 
@@ -1381,6 +1403,64 @@ function desenharNat(){
     (out.length ? out.join('') : `<tr><td colspan="8">Nada encontrado para “${esc(q)}”.</td></tr>`) +
     (filtro ? '' : `<tr class="tot"><td></td><td>Total</td><td>${brl(pp)}</td><td>${brl(rr)}</td><td>${signed(brl(rr-pp))}</td><td>${pct(ratio(rr,pp))}</td><td class="xtra"${x}>${brl(tp)}</td><td class="xtra"${x}>${pct(ratio(rr,tp))}</td></tr>`) + '</tbody>';
 }
+
+/* ===================== RECEITA BRUTA E DEDUÇÕES (view vw_receita_realizada_mensal, 18/12/2026) ===================== */
+const DTIPOS = [[2,'Renúncia'],[3,'Restituições'],[4,'Descontos'],[5,'FUNDEB'],[99,'Outras deduções']];
+const DEDIX = {2:0,3:1,4:2,5:3,99:4};
+const abertosDed = new Set(['1']);
+let dedSo = true; try { dedSo = localStorage.getItem('pfc-dedso')!=='0'; } catch(e){}
+function noDed(key, code){ return {key, code, label:nomeNat(pad(code.split('.'))), liq:Z12(), d:[Z12(),Z12(),Z12(),Z12(),Z12()], kids:[], map:{}}; }
+function arvoreDed(A){
+  const raiz = noDed('root',''), idx = {};
+  const ir = (c, f) => { const s = c.replace(/\.$/,'').split('.'); let no = raiz; f(no);
+    for(let d=0; d<s.length; d++){ if(/^0+$/.test(s[d])) continue; const k = s.slice(0,d+1).join('.');
+      if(!no.map[k]){ const nn = noDed(k, k); no.map[k] = nn; no.kids.push(nn); idx[k] = nn; } no = no.map[k]; f(no); } };
+  FILTRADOS.forEach(([f,c,p,r]) => ir(c, no => add(no.liq, r)));
+  (A.ded||[]).forEach(it => { if(!passa(it)) return; const [f,c,t,v] = it, j = DEDIX[t] ?? 4; ir(c, no => add(no.d[j], v)); });
+  const cmp = (a,b) => { const x = a.code.split('.'), y = b.code.split('.'); for(let i=0;i<Math.max(x.length,y.length);i++){ const d = (+x[i]||0)-(+y[i]||0); if(d) return d; } return x.length-y.length; };
+  const ord = n => { n.kids.sort(cmp); n.kids.forEach(ord); }; ord(raiz);
+  return {raiz, idx};
+}
+function desenharDed(){
+  const A = DATA.anos[curY], m = curM, tem = !!A.ded;
+  $('dedvazio').hidden = tem; $('dedcorpo').hidden = !tem; $('dedsec2').hidden = !tem;
+  document.querySelectorAll('#dedsec .right').forEach(e => e.hidden = !tem);
+  if(!tem){ const com = YEARS.filter(y => DATA.anos[y].ded); $('dedvazio').textContent = `A separação entre receita bruta e deduções vem da view de receita realizada, que ainda não foi aplicada a ${curY}.` + (com.length ? ` Disponível: ${com.join(', ')}.` : ''); return; }
+  const bv = x => brl(x).replace(/R\$\s?/,''), T = arvoreDed(A), filtro = resumoFiltro(), ate = m===12 ? `de ${curY}` : `até ${MN[m-1]} de ${curY}`;
+  const vals = no => { const d = no.d.map(a => sumTo(a,m)), dt = d.reduce((s,x)=>s+x,0), liq = sumTo(no.liq,m); return {d, dt, liq, bru: liq-dt}; };
+  const R = vals(T.raiz);
+  $('dedt').textContent = 'Receita bruta e deduções ' + ate + (filtro ? ' · '+filtro : '');
+  $('dedt2').textContent = 'Deduções mês a mês' + (filtro ? ' · '+filtro : '');
+  const k = (l,v,c,cl) => `<div class="kpi${cl||''}"><span class="label">${l}</span><span class="v">${brl(v)}</span><span class="c">${c}</span></div>`;
+  $('dedkpis').innerHTML = k('Receita bruta', R.bru, 'Lançada como receita') +
+    k('Deduções', -R.dt, `${pct(ratio(-R.dt,R.bru))} da receita bruta · FUNDEB ${short(-R.d[3])}`) +
+    k('Renúncia', -R.d[0], R.d[0] ? `${pct(ratio(-R.d[0],R.bru))} da receita bruta` : 'Nada lançado no período') +
+    k('Receita líquida', R.liq, 'O realizado das outras seções', ' r');
+  const out = [], so = dedSo;
+  const lin = (no, nv) => no.kids.forEach(kk => { const v = vals(kk); if(!v.bru && !v.dt && !v.liq) return; if(so && Math.abs(v.dt)<0.005) return;
+    const open = abertosDed.has(kk.key), temK = kk.kids.length>0;
+    out.push(`<tr class="n${Math.min(nv,2)}"><td class="cod">${kk.code}</td><td class="nm" style="padding-left:${12+nv*16}px">` +
+      (temK ? `<button type="button" class="tg" data-k="${kk.key}" aria-expanded="${open}"><span class="ar" aria-hidden="true">▸</span><span>${esc(kk.label)}</span></button>` : `<span class="tg"><span class="sp"></span><span>${esc(kk.label)}</span></span>`) +
+      `</td><td>${bv(v.bru)}</td>${v.d.map(x => `<td>${x?bv(-x):'–'}</td>`).join('')}<td>${bv(v.liq)}</td></tr>`);
+    if(temK && open) lin(kk, nv+1); });
+  lin(T.raiz, 0);
+  const cab = `<th>Receita bruta</th>${DTIPOS.map(([t,n]) => `<th>${n}</th>`).join('')}<th>Receita líquida</th>`;
+  $('tded').innerHTML = `<thead><tr><th class="cod">Código</th><th class="nm">Natureza</th>${cab}</tr></thead><tbody>` +
+    (out.length ? out.join('') : `<tr><td colspan="9">Nenhuma dedução no período com estes filtros.</td></tr>`) +
+    `<tr class="tot"><td></td><td>Total${so?' (todas as receitas)':''}</td><td>${bv(R.bru)}</td>${R.d.map(x => `<td>${bv(-x)}</td>`).join('')}<td>${bv(R.liq)}</td></tr></tbody>`;
+  const r = T.raiz, dm = new Set(A.dedMeses || []), lm = [];
+  for(let i=0;i<A.meses;i++){ const d = r.d.map(a => a[i]), dt = d.reduce((s,x)=>s+x,0), liq = r.liq[i];
+    lm.push(`<tr${i===m-1?' class="sel"':''}><td class="left">${capP(MN[i])}${A.parcial===i+1?' <span class="note">(em aberto)</span>':''}</td>` +
+      (dm.has(i+1) ? `<td>${bv(liq-dt)}</td>${d.map(x => `<td>${x?bv(-x):'–'}</td>`).join('')}<td>${bv(liq)}</td>` : `<td>–</td>${d.map(()=>'<td>–</td>').join('')}<td>${bv(liq)}</td>`) + '</tr>'); }
+  const all = Array.from({length:A.meses},(x,i)=>i+1).every(i => dm.has(i)), tl = sumTo(r.liq,A.meses), td = r.d.map(a => sumTo(a,A.meses));
+  $('tdedm').innerHTML = `<thead><tr><th class="left">Mês</th>${cab}</tr></thead><tbody>${lm.join('')}` +
+    `<tr class="tot"><td class="left">Total</td><td>${all?bv(tl-td.reduce((s,x)=>s+x,0)):'–'}</td>${td.map(x => `<td>${bv(-x)}</td>`).join('')}<td>${bv(tl)}</td></tr></tbody>`;
+  $('dedso').setAttribute('aria-pressed', so);
+}
+$('tded').addEventListener('click', e => { const b = e.target.closest('button.tg'); if(!b) return; const k = b.dataset.k; abertosDed.has(k) ? abertosDed.delete(k) : abertosDed.add(k); desenharDed(); });
+$('dedabre').addEventListener('click', () => { const T = arvoreDed(DATA.anos[curY]); Object.values(T.idx).forEach(n => { if(n.kids.length && n.key.split('.').length<=6) abertosDed.add(n.key); }); desenharDed(); });
+$('dedfecha').addEventListener('click', () => { abertosDed.clear(); abertosDed.add('1'); desenharDed(); });
+$('dedso').addEventListener('click', () => { dedSo = !dedSo; try { localStorage.setItem('pfc-dedso', dedSo?'1':'0'); } catch(e){} desenharDed(); });
 
 /* ===================== COMPARATIVO COM O ANO ANTERIOR (aba Receita) ===================== */
 let modoC = 'mensal';
