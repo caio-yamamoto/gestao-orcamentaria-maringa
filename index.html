@@ -803,13 +803,15 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
       <div class="prog" id="prog"></div>
     </div>
 
-    <nav class="subtabs" data-aba="receita" role="tablist" aria-label="Seções"><button type="button" role="tab" data-s="geral">Visão geral</button><button type="button" role="tab" data-s="nat">Por natureza</button><button type="button" role="tab" data-s="mes">Mês a mês</button><button type="button" role="tab" data-s="evo">Evolução</button><button type="button" role="tab" data-s="exc">Excesso de arrecadação</button></nav>
+    <nav class="subtabs" data-aba="receita" role="tablist" aria-label="Seções"><button type="button" role="tab" data-s="geral">Visão geral</button><button type="button" role="tab" data-s="nat">Por natureza</button><button type="button" role="tab" data-s="evo">Evolução</button><button type="button" role="tab" data-s="exc">Excesso de arrecadação</button></nav>
 
     <div class="sec" data-sub="geral">
       <div class="sec-h"><h2 id="ct">Previsto e realizado</h2><button type="button" class="info" id="cinfo" aria-label="Sobre o gráfico">i</button>
-        <div class="right"><div class="seg2" id="rmodo" role="group" aria-label="Modo do gráfico"><button type="button" data-modo="mensal" aria-pressed="true">Mensal</button><button type="button" data-modo="acumulado" aria-pressed="false">Acumulado</button></div></div></div>
-      <div class="legend" id="lg"></div>
-      <div class="chart" id="ch"></div>
+        <div class="right" style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg2" id="gvis" role="group" aria-label="Ver como"><button type="button" data-v="graf" aria-pressed="true">Gráfico</button><button type="button" data-v="tab" aria-pressed="false">Tabela</button></div><div class="seg2" id="rmodo" role="group" aria-label="Modo do gráfico"><button type="button" data-modo="mensal" aria-pressed="true">Mensal</button><button type="button" data-modo="acumulado" aria-pressed="false">Acumulado</button></div><button type="button" class="btn" id="mesmais" aria-pressed="false" hidden>Mais colunas</button></div></div>
+      <div id="gvgraf"><div class="legend" id="lg"></div>
+      <div class="chart" id="ch"></div></div>
+      <div id="gvtab" hidden><p class="note">A lupa ao lado da diferença abre o detalhamento do mês: quais naturezas de receita ficaram acima ou abaixo do previsto.</p>
+      <div class="tablebox"><table class="clean" id="tmes"></table></div></div>
     </div>
 
     <div class="sec" data-sub="geral">
@@ -824,11 +826,6 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
       <div class="tablebox pag"><table class="clean tree" id="tnat"></table></div>
     </div>
 
-    <div class="sec" data-sub="mes">
-      <div class="sec-h"><h2>Mês a mês</h2><button type="button" class="info" data-tip="A lupa ao lado da diferença abre o detalhamento do mês: quais naturezas de receita ficaram acima ou abaixo do previsto." aria-label="Sobre a tabela mês a mês">i</button>
-        <div class="right"><button type="button" class="btn" id="mesmais" aria-pressed="false">Mais colunas</button></div></div>
-      <div class="tablebox"><table class="clean" id="tmes"></table></div>
-    </div>
 
     <div class="sec" data-sub="evo" id="evosec">
       <div class="sec-h"><h2 id="evot">Evolução da receita desde 2023</h2><button type="button" class="info" data-tip="Arrecadação de cada ano no mesmo período (janeiro até o último mês fechado do ano mais recente), para comparar anos de igual duração; em “Ano inteiro”, o ano corrente vai até a última atualização. Barras: receita líquida (azul) e, empilhadas acima, as deduções; a altura total é a receita bruta. Segue os filtros da página (receita, natureza, fonte); o exercício e o mês do topo não se aplicam aqui. 2023 e 2024 vêm da view de receita realizada e não têm previsão. Valores nominais (sem correção pela inflação)." aria-label="Sobre a evolução da receita">i</button>
@@ -1351,7 +1348,7 @@ function render(){
   $('mini').innerHTML = DEST.map(([n,pre]) => { const o = zero(); A.itens.forEach(it => { if(it[1].startsWith(pre+'.') && passa(it,{receita:true,nat:true})){ add(o.prev,it[2]); add(o.real,it[3]); } });
     const p = sumTo(o.prev,m), r = sumTo(o.real,m), q = ratio(r,p);
     return `<button type="button" class="mc" data-p="${pre}" aria-pressed="${SEL.has(pre)}"><span class="n">${n}</span><span class="v">${brl(r)}</span><div class="bar" role="img" aria-label="${pct(q)} do previsto"><i style="width:${Math.max(0,Math.min(120,q||0))/1.2}%"></i><b style="left:${100/1.2}%"></b></div><span class="p">${pct(q)} de ${short(p)} previstos</span></button>`; }).join('');
-  desenharNat(); desenharMes(); desenharExc(); desenharEvo();
+  desenharNat(); desenharMes(); desenharExc(); desenharEvo(); if(typeof aplicaGvis==='function' && gVis==='tab') aplicaGvis();
   $('rodape').textContent = `Fontes: ${A.origem==='view' ? 'view de receita realizada mensal (vw_receita_realizada_mensal)' : 'relatórios "Receita Realizada por Fonte" de cada mês'} e previsão orçamentária por fonte e natureza de ${curY}, do sistema contábil. Nomes das naturezas do Quadro das Receitas por Natureza, com acentuação ajustada.`;
   if($('det').open) desenharDet();
 }
@@ -1755,6 +1752,13 @@ function fazCombo(id, aoMudar, nada){
 }
 COMBO.ffon = fazCombo('ffon', render); COMBO.forig = fazCombo('forig', render); COMBO.fnat = fazCombo('fnat', render, 'escolha antes a categoria ou origem');
 $('flimpa').addEventListener('click', () => { SEL.clear(); ['forig','fnat','ffon'].forEach(id => restaura($(id), [])); $('fnat').dataset.chave = ''; $('ffon').dataset.chave = ''; render(); });
+var gVis = 'graf'; try { if(localStorage.getItem('pfc-gvis')==='tab') gVis = 'tab'; } catch(e){}
+function aplicaGvis(){ const tab = gVis==='tab'; $('gvgraf').hidden = tab; $('gvtab').hidden = !tab; $('rmodo').hidden = tab; $('mesmais').hidden = !tab;
+  $('gvis').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v===gVis));
+  $('ct').textContent = $('ct').textContent.replace(/^(Previsto e realizado|Mês a mês)/, tab ? 'Mês a mês' : 'Previsto e realizado');
+  if(!tab && drawers.ch) drawers.ch(); }
+$('gvis').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if(!b) return; gVis = b.dataset.v; try { localStorage.setItem('pfc-gvis', gVis); } catch(x){} aplicaGvis(); });
+aplicaGvis();
 $('rmodo').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; modo = b.dataset.modo; save(); render(); });
 $('tnat').addEventListener('click', e => { const b = e.target.closest('button.tg'); if(!b || $('qnat').value.trim().length>=2) return; const k = b.dataset.k; abertos.has(k) ? abertos.delete(k) : abertos.add(k); desenharNat(); });
 let tq; $('qnat').addEventListener('input', () => { clearTimeout(tq); tq = setTimeout(desenharNat, 150); });
