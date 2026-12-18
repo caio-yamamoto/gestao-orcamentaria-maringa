@@ -828,8 +828,8 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
 
 
     <div class="sec" data-sub="evo" id="evosec">
-      <div class="sec-h"><h2 id="evot">Série histórica da arrecadação desde 2023</h2><button type="button" class="info" data-tip="Arrecadação de cada ano no mesmo período: janeiro até o mês escolhido em “Acumulado até” (se ele estiver em aberto, até o último mês fechado), para comparar anos de igual duração; em “Ano inteiro”, o ano corrente vai até a última atualização. Mostra os anos até o exercício escolhido no topo. Barras: receita líquida (azul) e, empilhadas acima, as deduções; a altura total é a receita bruta. Segue os filtros da página (receita, natureza, fonte). 2023 e 2024 vêm da view de receita realizada e não têm previsão. Valores nominais (sem correção pela inflação)." aria-label="Sobre a série histórica">i</button>
-        <div class="right"><div class="seg2" id="evoper" role="group" aria-label="Período"><button type="button" data-v="per" aria-pressed="true">Mesmo período</button><button type="button" data-v="ano" aria-pressed="false">Ano inteiro</button></div>
+      <div class="sec-h"><h2 id="evot">Série histórica da arrecadação desde 2023</h2><button type="button" class="info" data-tip="Arrecadação de cada ano de janeiro até o mês escolhido em “Acumulado até”, para comparar anos de igual duração; em dezembro, o ano inteiro. Se o mês escolhido estiver em aberto, o ano corrente vai até a última atualização. Mostra os anos até o exercício escolhido no topo. Barras: receita líquida (azul) e, empilhadas acima, as deduções; a altura total é a receita bruta. Segue os filtros da página (receita, natureza, fonte). 2023 e 2024 vêm da view de receita realizada e não têm previsão. Valores nominais (sem correção pela inflação)." aria-label="Sobre a série histórica">i</button>
+        <div class="right">
         <div class="seg2" id="evogt" role="group" aria-label="Ver como"><button type="button" data-v="graf" aria-pressed="true">Gráfico</button><button type="button" data-v="tab" aria-pressed="false">Tabela</button></div>
         </div></div>
       <div class="chips" id="evochips" role="group" aria-label="Receita"></div>
@@ -1384,9 +1384,8 @@ const DTIPOS = [[2,'Renúncia'],[3,'Restituições'],[4,'Descontos'],[5,'FUNDEB'
 const DEDIX = {2:0,3:1,4:2,5:3,99:4};
 
 /* ===================== EVOLUÇÃO DESDE 2023 (aba Receita, 18/12/2026) ===================== */
-let evoPer = 'per', evoVis = 'ano', evoGT = 'graf';
+let evoVis = 'ano', evoGT = 'graf';
 try { if(localStorage.getItem('pfc-evogt')==='tab') evoGT = 'tab'; } catch(e){}
-try { const a = localStorage.getItem('pfc-evoper'); if(a==='per'||a==='ano') evoPer = a; } catch(e){}
 const EVOCOR = ['var(--evr)','var(--evs)','var(--evd)','var(--evf)','var(--evo)'];
 function evoAnos(){   // [{y, meses, parcial, real:[12], d:[5][12] | null}] com os filtros da página
   const ys = [...new Set([...Object.keys(DATA.historico||{}), ...YEARS])].filter(y => +y <= +curY).sort();   // até o exercício escolhido
@@ -1397,16 +1396,16 @@ function evoAnos(){   // [{y, meses, parcial, real:[12], d:[5][12] | null}] com 
     return {y, meses: A ? A.meses : H.meses, parcial: A ? A.parcial : null, real, d, dm}; });
 }
 function desenharEvo(){
-  const L = evoAnos(), ult = L[L.length-1], fech = ult.parcial ? ult.parcial-1 : ult.meses;
+  const L = evoAnos();
   // período: janeiro até o mês do topo ("Acumulado até"), sem passar do último mês fechado do exercício escolhido
-  const nM = evoPer==='per' ? Math.max(1, Math.min(curM, fech)) : 12, per = nM===12 ? 'ano inteiro' : nM===1 ? 'janeiro' : `janeiro a ${MN[nM-1]}`;
+  // período = janeiro até o mês do "Acumulado até" em todos os anos; dezembro = ano inteiro (o ano em andamento vai até a última atualização)
+  const nM = curM, per = nM===12 ? 'ano inteiro' : nM===1 ? 'janeiro' : `janeiro a ${MN[nM-1]}`;
   const S = L.map(o => { const n = Math.min(nM, o.meses), liq = sumTo(o.real, n), ms = Array.from({length:n},(x,i)=>i+1), msD = ms.filter(i => o.dm.has(i)), dFalta = o.d ? ms.filter(i => !o.dm.has(i)) : [], d = o.d && msD.length ? o.d.map(a => -msD.reduce((s,i) => s + a[i-1], 0)) : null, dt = d ? d.reduce((s,x)=>s+x,0) : null;
-    return {...o, n, liq, d, dt, dFalta, bru: d ? liq + dt : null, inc: nM===12 && (o.parcial || o.meses<12)}; });
+    return {...o, n, liq, d, dt, dFalta, bru: d ? liq + dt : null, inc: (o.parcial && o.parcial <= nM) || o.meses < nM}; });
   S.forEach((s,i) => { const p = S[i-1]; s.vl = p && p.liq ? (s.liq-p.liq)/Math.abs(p.liq)*100 : null; s.vb = p && p.bru && s.bru!=null ? (s.bru-p.bru)/Math.abs(p.bru)*100 : null; });
   const filtro = resumoFiltro();
   $('evot').textContent = 'Série histórica da arrecadação desde ' + S[0].y + (filtro ? ' · '+filtro : '');
   $('evochips').innerHTML = `<span class="note">Receita:</span>` + [['Todas','']].concat(DEST).map(([n,pre]) => `<button type="button" class="chip" data-p="${pre}" aria-pressed="${pre ? SEL.has(pre) : !SEL.size}">${n}</button>`).join('');
-  document.querySelectorAll('#evoper button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v===evoPer));
   const tabE = evoGT==='tab'; $('evograf').hidden = tabE; $('evotab').hidden = !tabE;
   document.querySelectorAll('#evogt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v===evoGT));
   const a = S[S.length-1], b = S[S.length-2], z = S[0], anos = +a.y - +z.y, cagr = z.liq>0 && a.liq>0 && anos>0 ? (Math.pow(a.liq/z.liq, 1/anos)-1)*100 : null;
@@ -1468,7 +1467,6 @@ function graficoEvo(S, nM){
 }
 const pb = (v, b) => b ? dec(v/b*100, 2) + '%' : '–';   // % da receita bruta, 2 casas
 function evoAnoCor(i, n){ const C = ['#e07b39','#2a9d8f','#b0559e','#8c96a3','#c9a63a']; return i===n-1 ? 'var(--s1)' : C[(n-2-i) % C.length]; }
-$('evoper').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if(!b) return; evoPer = b.dataset.v; try { localStorage.setItem('pfc-evoper', evoPer); } catch(x){} desenharEvo(); });
 $('evogt').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if(!b) return; evoGT = b.dataset.v; try { localStorage.setItem('pfc-evogt', evoGT); } catch(x){} desenharEvo(); });
 $('evochips').addEventListener('click', e => { const b = e.target.closest('.chip'); if(!b) return; alternar(e, b.dataset.p); render(); });
 
