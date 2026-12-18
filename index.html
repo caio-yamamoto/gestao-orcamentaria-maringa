@@ -803,7 +803,7 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
       <div class="prog" id="prog"></div>
     </div>
 
-    <nav class="subtabs" data-aba="receita" role="tablist" aria-label="Seções"><button type="button" role="tab" data-s="geral">Visão geral</button><button type="button" role="tab" data-s="nat">Por natureza</button><button type="button" role="tab" data-s="evo">Evolução</button><button type="button" role="tab" data-s="exc">Excesso de arrecadação</button></nav>
+    <nav class="subtabs" data-aba="receita" role="tablist" aria-label="Seções"><button type="button" role="tab" data-s="geral">Visão geral</button><button type="button" role="tab" data-s="nat">Por natureza</button><button type="button" role="tab" data-s="evo">Série histórica</button><button type="button" role="tab" data-s="exc">Excesso de arrecadação</button></nav>
 
     <div class="sec" data-sub="geral">
       <div class="sec-h"><h2 id="ct">Previsto e realizado</h2><button type="button" class="info" id="cinfo" aria-label="Sobre o gráfico">i</button>
@@ -828,7 +828,7 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
 
 
     <div class="sec" data-sub="evo" id="evosec">
-      <div class="sec-h"><h2 id="evot">Evolução da receita desde 2023</h2><button type="button" class="info" data-tip="Arrecadação de cada ano no mesmo período: janeiro até o mês escolhido em “Acumulado até” (se ele estiver em aberto, até o último mês fechado), para comparar anos de igual duração; em “Ano inteiro”, o ano corrente vai até a última atualização. Mostra os anos até o exercício escolhido no topo. Barras: receita líquida (azul) e, empilhadas acima, as deduções; a altura total é a receita bruta. Segue os filtros da página (receita, natureza, fonte). 2023 e 2024 vêm da view de receita realizada e não têm previsão. Valores nominais (sem correção pela inflação)." aria-label="Sobre a evolução da receita">i</button>
+      <div class="sec-h"><h2 id="evot">Série histórica da arrecadação desde 2023</h2><button type="button" class="info" data-tip="Arrecadação de cada ano no mesmo período: janeiro até o mês escolhido em “Acumulado até” (se ele estiver em aberto, até o último mês fechado), para comparar anos de igual duração; em “Ano inteiro”, o ano corrente vai até a última atualização. Mostra os anos até o exercício escolhido no topo. Barras: receita líquida (azul) e, empilhadas acima, as deduções; a altura total é a receita bruta. Segue os filtros da página (receita, natureza, fonte). 2023 e 2024 vêm da view de receita realizada e não têm previsão. Valores nominais (sem correção pela inflação)." aria-label="Sobre a série histórica">i</button>
         <div class="right"><div class="seg2" id="evoper" role="group" aria-label="Período"><button type="button" data-v="per" aria-pressed="true">Mesmo período</button><button type="button" data-v="ano" aria-pressed="false">Ano inteiro</button></div>
         <div class="seg2" id="evogt" role="group" aria-label="Ver como"><button type="button" data-v="graf" aria-pressed="true">Gráfico</button><button type="button" data-v="tab" aria-pressed="false">Tabela</button></div>
         </div></div>
@@ -1379,7 +1379,7 @@ function desenharNat(){
     (filtro ? '' : `<tr class="tot"><td></td><td>Total</td><td class="xtra"${x}>${brl(tp)}</td><td>${brl(pp)}</td><td>${brl(rr)}</td><td>${signed(brl(rr-pp))}</td><td>${pct(ratio(rr,pp))}</td><td class="xtra"${x}>${pct(ratio(rr,tp))}</td></tr>`) + '</tbody>';
 }
 
-/* tipos de dedução da view vw_receita_realizada_mensal (usados na Evolução) */
+/* tipos de dedução da view vw_receita_realizada_mensal (usados na Série histórica) */
 const DTIPOS = [[2,'Renúncia'],[3,'Restituições'],[4,'Descontos'],[5,'FUNDEB'],[99,'Outras deduções']];
 const DEDIX = {2:0,3:1,4:2,5:3,99:4};
 
@@ -1404,7 +1404,7 @@ function desenharEvo(){
     return {...o, n, liq, d, dt, dFalta, bru: d ? liq + dt : null, inc: nM===12 && (o.parcial || o.meses<12)}; });
   S.forEach((s,i) => { const p = S[i-1]; s.vl = p && p.liq ? (s.liq-p.liq)/Math.abs(p.liq)*100 : null; s.vb = p && p.bru && s.bru!=null ? (s.bru-p.bru)/Math.abs(p.bru)*100 : null; });
   const filtro = resumoFiltro();
-  $('evot').textContent = 'Evolução da receita desde ' + S[0].y + (filtro ? ' · '+filtro : '');
+  $('evot').textContent = 'Série histórica da arrecadação desde ' + S[0].y + (filtro ? ' · '+filtro : '');
   $('evochips').innerHTML = `<span class="note">Receita:</span>` + [['Todas','']].concat(DEST).map(([n,pre]) => `<button type="button" class="chip" data-p="${pre}" aria-pressed="${pre ? SEL.has(pre) : !SEL.size}">${n}</button>`).join('');
   document.querySelectorAll('#evoper button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v===evoPer));
   const tabE = evoGT==='tab'; $('evograf').hidden = tabE; $('evotab').hidden = !tabE;
@@ -1452,7 +1452,7 @@ function graficoEvo(S, nM){
         g += `<rect data-j="${j}" x="${m.l+bw*j}" y="0" width="${bw}" height="${H}" fill="transparent"/>`; }
     }
     g += `<line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}" style="stroke:var(--line-2)"/>`;
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico da evolução da receita; os valores estão na tabela Ano a ano">${g}</svg><div class="tip" hidden></div>`;
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico da série histórica da arrecadação; os valores estão na tabela Ano a ano">${g}</svg><div class="tip" hidden></div>`;
     const tip = el.querySelector('.tip');
     el.querySelectorAll('rect[data-i]').forEach(r => { const s = S[+r.dataset.i];
       r.addEventListener('mouseenter', () => { tip.innerHTML = `<strong>${s.y}${s.inc?' (até '+MN[s.meses-1]+')':''}</strong>` + (s.bru!=null ? `<br>Receita bruta: ${brl(s.bru)} (100%)` + DTIPOS.map(([t,n],j) => s.d[j] ? `<br>${n}: ${brl(s.d[j])} (${pb(s.d[j],s.bru)})` : '').join('') : '') + (s.dFalta && s.dFalta.length && s.bru!=null ? `<br><i>Deduções sem ${s.dFalta.map(i => MN[i-1]).join(', ')} (ainda sem separação por tipo)</i>` : '') + `<br><b>Receita líquida: ${brl(s.liq)}${s.bru ? ` (${pb(s.liq,s.bru)})` : ''}</b>` + (s.vl!=null ? `<br>Variação: ${signed(pct(s.vl))}` : '');
