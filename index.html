@@ -1353,7 +1353,9 @@ function render(){
 
 /* tabela por natureza */
 function desenharNat(){
-  const m = curM, mais = $('natmais').getAttribute('aria-pressed')==='true', T = arvore(FILTRADOS), q = $('qnat').value.trim();
+  // em dezembro "Previsto no ano" = "Previsto até dez" e "% do ano" = "%": as colunas extras não aparecem (nem o botão)
+  const m = curM, mais = m<12 && $('natmais').getAttribute('aria-pressed')==='true', T = arvore(FILTRADOS), q = $('qnat').value.trim();
+  $('natmais').hidden = m===12;
   prefNat().forEach(np => { const s = np.split('.'); for(let i=1;i<=s.length;i++) abertos.add(s.slice(0,i).join('.')); });
   let filtro = null;
   if(q.length>=2){ const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(), nq = norm(q); filtro = new Set();
