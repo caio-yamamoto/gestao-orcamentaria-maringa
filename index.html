@@ -634,6 +634,7 @@ header.pbar .ctl .lbl{font-size:.68rem;font-weight:600;letter-spacing:.06em;text
 header.pbar .seg{background:var(--surface);border-color:var(--line-2)}
 header.pbar .seg button{padding:7px 14px;font-size:.88rem;color:var(--ink-2)}
 header.pbar .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+header.pbar #ent{font:600 .88rem var(--body);padding:7px 30px 7px 12px;border-radius:8px;border:1px solid var(--line-2);background-color:var(--surface);color:var(--ink);min-width:170px}
 header.pbar #msel{font:600 .88rem var(--body);padding:7px 30px 7px 12px;border-radius:8px;border:1px solid var(--line-2);background-color:var(--surface);color:var(--ink);min-width:190px}
 .app>main.wrap>section.tab{padding-top:4px}
 /* filtros: botão na barra do topo e painel suspenso */
@@ -788,6 +789,7 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
     <div class="pt"><h1 id="ptit">Receita</h1><span class="atu" id="hatu"></span><span class="atu" id="satu"></span></div>
     <div class="controls">
       <div class="ctl"><span class="lbl" id="yl">Exercício</span><div class="seg" role="group" aria-labelledby="yl" id="years"></div></div>
+      <label class="ctl" id="entctl" hidden><span class="lbl">Entidade</span><select id="ent" aria-label="Entidade"></select></label>
       <label class="ctl"><span class="lbl" id="mlbl">Acumulado até</span><select id="msel" aria-label="Acumulado até o mês"></select></label>
     </div>
   </header>
@@ -823,7 +825,7 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
       <div class="tablebox"><table class="clean" id="tmes"></table></div></div>
     </div>
 
-    <div class="sec" data-sub="geral">
+    <div class="sec" data-sub="geral" id="minisec">
       <div class="sec-h"><h2>Principais tributos e transferências</h2><button type="button" class="info" data-tip="Clique em um item para filtrar a página por ele. A barra mostra o realizado sobre o previsto no período. As transferências estão líquidas da retenção para o FUNDEB." aria-label="Sobre os principais tributos">i</button></div>
       <div class="mini" id="mini"></div>
     </div>
@@ -1226,6 +1228,7 @@ const ESC = {m:null, md:null, mx:null, q:null, b:null}, ESCK = {m:'pfc-mes', md:
 try { ['pfc-ano', ...Object.values(ESCK)].forEach(k => localStorage.removeItem(k)); } catch(e){}
 try { ['pfc-ano', ...Object.values(ESCK)].forEach(k => sessionStorage.removeItem(k)); } catch(e){}
 const escolhe = (k,v) => { ESC[k] = v; };
+const FONTES_ENT = {};
 const SEL = new Set(); let FILTRADOS = [], NATALL = null, natAno = null, TAB = 'receita'; const COMBO = {};
 const abertos = new Set(['1','2']);
 const TOQUE = !!(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches);
@@ -1290,7 +1293,7 @@ function montarFiltros(){
 }
 function resumoFiltro(){
   const nomes = DEST.filter(d=>SEL.has(d[1])).map(d=>d[0]), np = prefNat(), fon = vs('ffon');
-  return [nomes.length ? (nomes.length>1 ? nomes.slice(0,-1).join(', ')+' e '+nomes[nomes.length-1] : nomes[0]) : '',
+  return [TAB==='receita' && ENT!=='pmm' ? ENTN[ENT] : '', nomes.length ? (nomes.length>1 ? nomes.slice(0,-1).join(', ')+' e '+nomes[nomes.length-1] : nomes[0]) : '',
     lista3(np, k => `${k} ${NATALL.idx[k] ? NATALL.idx[k].label : ''}`, 'naturezas'), lista3(fon, f => `fonte ${f}`, 'fontes')].filter(Boolean).join(' · ');
 }
 
@@ -1339,11 +1342,63 @@ function grafico(T, nReal, sel, parcial){
 
 /* ---------- Renderização ---------- */
 const corDif = (d, base) => (!base && !d) ? 'mut' : (base && Math.abs(d)/base <= 0.05) ? 'mut' : d<0 ? 'neg' : 'pos';
+/* ===================== ENTIDADES NA RECEITA (18/12/2026) =====================
+   A aba Receita pode mostrar a Prefeitura (padrão), cada entidade da view de receita realizada (DATA.ent) ou o consolidado do
+   Município (sem as receitas intraorçamentárias, naturezas 7 e 8). As outras abas usam sempre a Prefeitura: DATA.anos e
+   DATA.historico são trocados só enquanto a aba Receita está aberta (aplicaEnt, chamada em show e no seletor). */
+const PMMD = {anos: DATA.anos, historico: DATA.historico || {}};
+const ENTN = Object.assign({pmm:'Prefeitura'}, ...Object.entries(DATA.ent||{}).map(([k,e]) => ({[k]: e.nome})), DATA.ent ? {cons:'Consolidado (Município)'} : {});
+var ENT = 'pmm'; try { const v = localStorage.getItem('pfc-ent'); if(v && ENTN[v]) ENT = v; } catch(e){}
+Object.values(DATA.ent||{}).forEach(E => Object.values(E.anos).forEach(A => Object.assign(FONTES_ENT, A.fontes||{})));
+const ENTCACHE = {};
+function anoVazio(y){ const P = PMMD.anos[y]; return {meses:P.meses, parcial:P.parcial, emissoes:P.emissoes, itens:[], ded:[], dedMeses:P.dedMeses||[], fontes:{}, origem:'view'}; }
+function entDados(k){
+  if(k==='pmm' || !DATA.ent) return PMMD;
+  if(ENTCACHE[k]) return ENTCACHE[k];
+  const intra = c => c[0]==='7' || c[0]==='8';
+  const soma = (lst, chave, ini) => { const M = new Map(); lst.forEach(it => { const kk = chave(it); const o = M.get(kk); if(o) ini(o, it, true); else M.set(kk, ini(null, it, false)); }); return [...M.values()]; };
+  let D;
+  if(k==='cons'){
+    D = {anos:{}, historico:{}};
+    YEARS.forEach(y => { const fontes = [PMMD.anos[y], ...Object.values(DATA.ent).map(E => E.anos[y]).filter(Boolean)];
+      const itens = soma(fontes.flatMap(A => A.itens.filter(it => !intra(it[1]))), it => it[0]+'|'+it[1],
+        (o, it, tem) => { if(!tem) return [it[0], it[1], it[2].slice(), it[3].slice()]; add(o[2], it[2]); add(o[3], it[3]); return o; });
+      const ded = soma(fontes.flatMap(A => (A.ded||[]).filter(it => !intra(it[1]))), it => it[0]+'|'+it[1]+'|'+it[2],
+        (o, it, tem) => { if(!tem) return [it[0], it[1], it[2], it[3].slice()]; add(o[3], it[3]); return o; });
+      const P = PMMD.anos[y], dm = fontes.reduce((s, A) => s.filter(m => (A.dedMeses||[]).includes(m)), (P.dedMeses||[]).slice());
+      D.anos[y] = {meses:P.meses, parcial:P.parcial, emissoes:P.emissoes, itens, ded, dedMeses:dm, origem:P.origem, fontes:Object.assign({}, ...fontes.map(A => A.fontes||{}))}; });
+    const hy = new Set([...Object.keys(PMMD.historico), ...Object.values(DATA.ent).flatMap(E => Object.keys(E.historico||{}))]);
+    hy.forEach(y => { const hs = [PMMD.historico[y], ...Object.values(DATA.ent).map(E => (E.historico||{})[y])].filter(Boolean);
+      D.historico[y] = {meses: Math.max(...hs.map(h => h.meses)),
+        itens: soma(hs.flatMap(h => h.itens.filter(it => !intra(it[1]))), it => it[0]+'|'+it[1], (o, it, tem) => { if(!tem) return [it[0], it[1], it[2].slice()]; add(o[2], it[2]); return o; }),
+        ded: soma(hs.flatMap(h => (h.ded||[]).filter(it => !intra(it[1]))), it => it[0]+'|'+it[1]+'|'+it[2], (o, it, tem) => { if(!tem) return [it[0], it[1], it[2], it[3].slice()]; add(o[3], it[3]); return o; })}; });
+  } else {
+    const E = DATA.ent[k]; D = {anos:{}, historico: E.historico || {}};
+    YEARS.forEach(y => D.anos[y] = E.anos[y] || anoVazio(y));
+  }
+  return ENTCACHE[k] = D;
+}
+function aplicaEnt(){
+  const k = TAB==='receita' ? ENT : 'pmm', D = entDados(k);
+  $('entctl').hidden = TAB!=='receita' || !DATA.ent;
+  if(DATA.anos === D.anos) return false;
+  DATA.anos = D.anos; DATA.historico = D.historico; natAno = null; PDACOB = null;
+  ['fnat','ffon','forig'].forEach(id => { const el = $(id); if(el){ el.dataset.chave = ''; el.dataset.ano = ''; } });
+  return true;
+}
+if(DATA.ent){
+  $('ent').innerHTML = Object.entries(ENTN).map(([k,n]) => `<option value="${k}">${n}</option>`).join('');
+  $('ent').value = ENT;
+  $('ent').addEventListener('change', e => { ENT = e.target.value; try { localStorage.setItem('pfc-ent', ENT); } catch(x){}
+    SEL.clear(); ['forig','fnat','ffon'].forEach(id => $(id) && restaura($(id), [])); aplicaEnt(); render(); });
+}
+
 function render(){
   const A = DATA.anos[curY], m = curM, fechado = m===12, ate = fechado ? 'no ano' : 'até '+MN[m-1];
   document.querySelectorAll('#years button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.y===curY));
   $('msel').innerHTML = Array.from({length:A.meses},(x,i)=>`<option value="${i+1}">${capP(MN[i])}${A.parcial===i+1?' (em aberto)':''}</option>`).join(''); $('msel').value = m;
   montarFiltros();
+  $('minisec').hidden = ENT!=='pmm' && ENT!=='cons';   // tributos e transferências: só Prefeitura e consolidado
   FILTRADOS = A.itens.filter(it => passa(it));
   const T = zero(); FILTRADOS.forEach(([f,c,p,r]) => { add(T.prev,p); add(T.real,r); });
   const pp = sumTo(T.prev,m), rr = sumTo(T.real,m), pa = sumTo(T.prev,12), d = rr-pp, rz = ratio(rr,pp);
@@ -1353,7 +1408,7 @@ function render(){
   const parcial = A.parcial && A.parcial<=m ? A.parcial : null;
   const st = rz==null ? '' : rz>=100 ? 'good-t' : rz>=95 ? 'warn-t' : 'crit-t';
   $('kpis').innerHTML = (fechado ? '' : `<div class="kpi"><span class="label">Previsto para ${curY}</span><span class="v">${brl(pa)}</span><span class="c">Total da lei orçamentária no ano</span></div>`)+
-    `<div class="kpi"><span class="label">Previsto ${ate}</span><span class="v">${brl(pp)}</span><span class="c">Cronograma mensal da lei orçamentária</span></div>`+
+    `<div class="kpi"><span class="label">Previsto ${ate}</span><span class="v">${brl(pp)}</span><span class="c">${A.previsto==='curva da fonte' ? 'LOA distribuída pela programação financeira da fonte' : (ENT!=='pmm' && ENT!=='cons' && !pa) ? 'Sem previsão orçamentária de receita' : 'Cronograma mensal da lei orçamentária'}</span></div>`+
     `<div class="kpi r"><span class="label">Realizado ${ate}</span><span class="v">${brl(rr)}</span><span class="c">${semPrev?`Inclui ${short(semPrev)} sem previsão`:'Arrecadação líquida'}${parcial?` · ${MN[parcial-1]} em aberto`:''}</span></div>`+
     `<div class="kpi"><span class="label">Resultado</span><span class="v ${st}">${signed(brl(d))}</span><span class="c"><b class="${st}">${pct(rz)}</b> do previsto no período</span></div>`;
   { const pr = ratio(rr,pa), pe = fechado ? null : ratio(pp,pa), w = x => Math.max(0,Math.min(100,x||0));
@@ -1883,7 +1938,7 @@ const CATD = {'3':'Despesas correntes','4':'Despesas de capital','9':'Reserva de
 const GRP = {'3.1':'Pessoal e encargos sociais','3.2':'Juros e encargos da dívida','3.3':'Outras despesas correntes','4.4':'Investimentos','4.5':'Inversões financeiras','4.6':'Amortização da dívida','9.9':'Reserva de contingência'};
 const MODA = {'20':'Transferências à União','22':'Execução orçamentária delegada à União','30':'Transferências a estados e ao Distrito Federal','31':'Transferências a estados e ao DF – fundo a fundo','32':'Execução orçamentária delegada a estados e ao DF','40':'Transferências a municípios','41':'Transferências a municípios – fundo a fundo','42':'Execução orçamentária delegada a municípios','50':'Transferências a instituições privadas sem fins lucrativos','60':'Transferências a instituições privadas com fins lucrativos','67':'Execução de contrato de parceria público-privada','70':'Transferências a instituições multigovernamentais','71':'Transferências a consórcios públicos (contrato de rateio)','72':'Execução orçamentária delegada a consórcios públicos','80':'Transferências ao exterior','90':'Aplicações diretas','91':'Aplicação direta – operações entre órgãos do mesmo ente (intraorçamentária)','93':'Aplicação direta – operações com consórcio do qual o ente participe','99':'A definir'};
 const DGRP = [['Pessoal e encargos sociais','3.1'],['Juros e encargos da dívida','3.2'],['Outras despesas correntes','3.3'],['Investimentos','4.4'],['Inversões financeiras','4.5'],['Amortização da dívida','4.6']];
-const FONTES = Object.assign({}, ...YEARS.map(y => DATA.anos[y].fontes || {}));
+const FONTES = Object.assign({}, ...YEARS.map(y => PMMD.anos[y].fontes || {}), FONTES_ENT);
 /* nomes informados pela contabilidade para fontes sem arrecadação nos relatórios da receita */
 Object.assign(FONTES, {'1271':'Convênio Construção CAPS-AD III - Minist. Saúde - Novo PAC','1272':'Convênio Construção UBS - Minist. Saúde - Novo PAC','1290':'Convênio Construção UPA Porte I','1294':'Construção de Espaço Esportivo Comunitário - Termo de Compromisso MESP/CAIXA - Novo PAC','1296':'Convênio Estado - SECID - Pavimentação e Drenagem da Av. João Pereira - Fase 1','1297':'Convênio Ministério Portos e Aeroportos - Ampliação e Modernização do Terminal de Passageiros','1298':'Convênio Estado - SECID - Dissipador e Emissário DER','1299':'Construção de Complexo Social da Pessoa Idosa - Resolução Nº 25/2025 - Secretaria de Estado da Mulher, Igualdade Racial e Pessoa Idosa - FMI','1300':'Construção do Centro Dia Sol Nascente - Resolução Nº 25/2025 - Secretaria de Estado da Mulher, Igualdade Racial e Pessoa Idosa - FMI','1358':'Convênio Estado - SECID - Ampliação do Salão Comunitário Parque das Grevíleas','1370':'Convênio SECID Nº 1145/2025 - Aquisição de Veículo Hatch - SECRIA','1372':'Convênio SECID Nº 1065/2025 - Recuperação Ponte Ribeirão Mandacaru','1375':'Convênio SECID Nº 1416/2025 - Aquisição de Veículo Hatch - AMETRO','1397':'Convênio SEIL Nº 096/2025 - Restauração e Duplicação da Avenida Prefeito Sincler Sambatti (Contorno Sul)','1398':'Contrato de Repasse nº 941449/2023/MESP/CAIXA - Recuperação de Salão em Alvenaria - Vila Olímpica','2066':'Apoio Financeiro aos Municípios - AFM (MP 938/2020)','2970':'Vigilância em Saúde - Estado','41992':'Programa FINISA - Fin. de Infraestrutura e ao Saneamento - Teatro PLAZA','1230':'Convênio Itaipu Binacional - Ciclovia Avenida Tuiuti','1262':'Apoio Financeiro para Ações Emergenciais - ênfase em Dengue - Resolução SESA 285/2024','1277':'Emenda de Comissão - PAP - Saúde','1494':'Vigilância em Saúde - Estado','31215':'Lei Paulo Gustavo – L.C. nº 195/2022 - Art. 5º - Audiovisual','31216':'Lei Paulo Gustavo – L.C. nº 195/2022 - Art. 8º - Demais Setores da Cultura','31924':'PPAS II – Serviço Especializado para Pessoas em Situação de Rua – Centro POP','1374':'Convênio SECID Nº 1064/2025 - Aquisição de Veículo Sedan - SEJUC','1384':'Convênio SECID Nº 1363/2025 - Pavimentação de Vias Urbanas - Iguatemi','1396':'Convênio SECID Nº 2260/2025 - Pavimentação de Vias Urbanas/Programa Asfalto Novo, Vida Nova','1406':'Convênio SECID Nº 36/2026 - Aquisição de um Veículo Sedan - SSM','1407':'Convênio SECID Nº 33/2026 - Aquisição de um Veículo Utilitário Tipo Pick Up - SAET','1408':'Convênio SECID Nº 34/2026 - Aquisição de um Veículo Hatch - SECRIANÇA','1422':'Convênio Nº 75/2026 SEAB - Pavimentação Estrada Centenário','1423':'Convênio Nº 82/2026 SEAB - Pavimentação Estrada Paulo Guerra','1428':'Convênio Nº 76/2026 SEAB - Pavimentação Estrada Pitanga','1431':'Convênio SECID Nº 591/2026 - Construção de Estacionamento Vertical no Parque de Exposições','1447':'Convênio SECID Nº 994/2026 – Aquisição de dez containers modulares com implantação','31800':'Índice de Gestão Descentralizada/IGD - Bolsa Família'});
 /* fonte do exercício x superávit: 1xxx/2xxx (4 dígitos) e X1xxx/X2xxx (5 dígitos) são a mesma fonte */
@@ -1893,7 +1948,8 @@ const FONTE_FIXA = {'99999':'Reserva de Contingência'};
 const FONTE_MARCA = {'4101':'1101','4102':'1102'};
 const fonteExerc = f => FONTE_FIXA[f] ? null : f.length===4 ? (f[0]==='2' ? '1'+f.slice(1) : null) : f.length===5 ? (/^[12]/.test(f) ? (f[0]==='2' ? '1'+f.slice(1) : null) : f[1]==='2' ? f[0]+'1'+f.slice(2) : null) : null;
 const limpaF = s => String(s).replace(/\s+/g,' ').trim();
-const nomeFonte = f => { if(FONTE_FIXA[f]) return FONTE_FIXA[f]; if(FONTE_MARCA[f]) return nomeFonte(FONTE_MARCA[f])+' – Educação Integral'; if(FONTES[f]) return limpaF(FONTES[f]) + (fonteExerc(f) && !/super[aá]vit/i.test(FONTES[f]) ? ' (superávit)' : ''); const e = fonteExerc(f); return e && FONTES[e] ? limpaF(FONTES[e]).replace(/\s*[-–]?\s*Exerc[ií]cio Corren[\wte.…]*$/i,'')+' (superávit)' : 'Fonte '+f; };
+const FONTE_ENT_PLANA = new Set(Object.keys(FONTES_ENT).filter(f => f[0]==='2'));   // fontes da Maringá Previdência (2040…): não são superávit
+const nomeFonte = f => { if(FONTE_FIXA[f]) return FONTE_FIXA[f]; if(FONTE_ENT_PLANA.has(f)) return limpaF(FONTES_ENT[f]); if(FONTE_MARCA[f]) return nomeFonte(FONTE_MARCA[f])+' – Educação Integral'; if(FONTES[f]) return limpaF(FONTES[f]) + (fonteExerc(f) && !/super[aá]vit/i.test(FONTES[f]) ? ' (superávit)' : ''); const e = fonteExerc(f); return e && FONTES[e] ? limpaF(FONTES[e]).replace(/\s*[-–]?\s*Exerc[ií]cio Corren[\wte.…]*$/i,'')+' (superávit)' : 'Fonte '+f; };
 const nomeOrg = o => ORG[o] || 'Órgão '+o;
 /* nomes oficiais das unidades orçamentárias, quando informados */
 const UNID = {"02.010": "Chefia de Gabinete do Prefeito", "03.010": "Gabinete do Procurador-Geral do Município", "03.020": "Fundo Municipal de Defesa do Consumidor - PROCON", "04.010": "Gabinete do Secretário de Governo", "05.010": "Gabinete do Secretário de Logística e Compras", "06.010": "Gabinete do Secretário de Fazenda", "07.010": "Gabinete do Secretário de Urbanismo e Habitação", "07.020": "Fundo de Habitação Municipal - FHM", "08.010": "Fundo Municipal de Saúde - FMS", "09.010": "Gabinete da Secretaria de Educação", "09.020": "Educação Infantil", "09.030": "Ensino Fundamental", "10.010": "Gabinete do Secretário de Proteção e Bem-Estar Animal", "11.010": "Gabinete do Secretário de Mobilidade Urbana", "11.020": "Fundo Municipal de Transportes e Segurança no Trânsito - FMT", "11.030": "Sistema de Estacionamento Rotativo - EstaR", "12.010": "Gabinete do Secretário de Aceleração Econômica e Turismo", "12.020": "Fundo Municipal de Desenvolvimento Econômico - FMDE", "13.010": "Gabinete do Secretário de Assistência Social, Políticas sobre Drogas e Pessoa Idosa", "13.020": "Fundo Municipal de Assistência Social", "13.040": "Fundo Municipal de Promoção aos Direitos do Idoso", "13.050": "Fundo Municipal sobre Drogas", "14.010": "Gabinete do Secretário de Cultura", "14.020": "Fundo Municipal de Cultura", "15.010": "Gabinete do Secretário de Esportes e Lazer", "15.020": "Fundo Municipal de Esporte e Lazer", "16.010": "Gabinete da Secretaria de Políticas Públicas para Mulheres", "16.020": "Fundo Municipal dos Direitos das Mulheres", "17.010": "Gabinete do Secretário de Compliance e Controladoria", "19.010": "Gabinete do Secretário de Infraestrutura", "20.010": "Gabinete do Secretário de Obras Públicas", "22.010": "Gabinete do Secretário de Gestão de Pessoas", "26.010": "Gabinete do Secretário de Segurança Municipal", "26.020": "Fundo Municipal de Transportes e Segurança no Trânsito - FMT", "26.030": "Sistema de Estacionamento Rotativo - EstaR", "27.010": "Gabinete do Secretário de Limpeza Urbana", "28.010": "Gabinete do Secretário de Assuntos Metropolitanos e Institucionais", "29.010": "Gabinete do Secretário Municipal de Trabalho e Renda", "29.020": "Fundo do Trabalho de Maringá - FT/Maringá", "30.010": "Fundo de Reequipamento do Corpo de Bombeiros", "32.010": "Gabinete do Secretário Municipal de Juventude e Cidadania", "32.020": "Fundo Municipal de Políticas de Promoção da Igualdade Racial", "33.010": "Gabinete do Secretário de Comunicação", "34.010": "Gabinete do Secretário Municipal da Criança e do Adolescente", "34.020": "Fundo Municipal dos Direitos da Criança e do Adolescente - FMDCA", "35.010": "Gabinete do Secretário da AMTECH", "35.020": "Fundo Municipal de Ciência, Tecnologia e Inovação de Maringá - FMCTI", "36.010": "Gabinete do Secretário Municipal da Pessoa com Deficiência", "36.020": "Fundo Municipal de Promoção dos Direitos da Pessoa com Deficiência"}; const _unC = {};
@@ -2830,7 +2886,7 @@ $('fofilt').addEventListener('click', e => { const b = e.target.closest('button[
 $('foagr').addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if(!b) return; folAgr = b.dataset.a; renderFolha(); });
 $('fotab').addEventListener('click', e => { const h = e.target.closest('th[data-k]'); if(!h) return; const k = h.dataset.k; folOrd = folOrd.k===k ? {k, d:-folOrd.d} : {k, d: ['uo','pa','el','f','d'].includes(k) ? 1 : -1}; renderFolha(); });
 function refresh(){ $('recorte').hidden = ['divida','limites','metas','superavit'].includes(TAB); document.querySelector('header.pbar .controls').classList.toggle('sem-periodo', TAB==='superavit'); document.querySelector('header.pbar').classList.toggle('em-sup', TAB==='superavit'); if(TAB==='superavit'){ renderSup(); if(window.fresAtualiza) setTimeout(fresAtualiza); return; } $('mlbl').textContent = (TAB==='divida'||TAB==='limites') ? 'Posição no fim do' : 'Acumulado até'; if(TAB==='divida') renderDiv(); else if(TAB==='limites') renderLim(); else if(TAB==='metas') renderMet(); else if(TAB==='rxd') renderRxd(); else if(TAB==='prevsup') renderPrev(); else if(TAB==='folha') renderFolha(); else if(TAB==='despesa') renderDesp(); else { $('msel').disabled = false; render(); } if(window.fresAtualiza) setTimeout(fresAtualiza); }
-function show(){ let k=(location.hash||'#receita').slice(1); if(!document.querySelector('[data-sec="'+k+'"]')) k='receita'; const mudou = TAB!==k; TAB = k;
+function show(){ let k=(location.hash||'#receita').slice(1); if(!document.querySelector('[data-sec="'+k+'"]')) k='receita'; const mudou = TAB!==k; TAB = k; aplicaEnt();
   document.querySelectorAll('[data-sec]').forEach(s=>s.hidden=s.dataset.sec!==k);
   const kn = k==='prevsup' ? 'superavit' : k; document.querySelectorAll('[data-nav]').forEach(a=>{a.classList.toggle('on',a.dataset.nav===kn); a.setAttribute('aria-current',a.dataset.nav===kn?'page':'false');});
   syncSide(); if(mudou && inicial) refresh(); }
