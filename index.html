@@ -1553,7 +1553,7 @@ function graficoEvo(S, nM){
     el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico da evolução da receita; os valores estão na tabela Ano a ano">${g}</svg><div class="tip" hidden></div>`;
     const tip = el.querySelector('.tip');
     el.querySelectorAll('rect[data-i]').forEach(r => { const s = S[+r.dataset.i];
-      r.addEventListener('mouseenter', () => { tip.innerHTML = `<strong>${s.y}${s.inc?' (até '+MN[s.meses-1]+')':''}</strong>` + (s.bru!=null ? `<br>Receita bruta: ${brl(s.bru)}` + DTIPOS.map(([t,n],j) => s.d[j] ? `<br>${n}: ${brl(s.d[j])}` : '').join('') : '') + `<br><b>Receita líquida: ${brl(s.liq)}</b>` + (s.vl!=null ? `<br>Variação: ${signed(pct(s.vl))}` : '');
+      r.addEventListener('mouseenter', () => { tip.innerHTML = `<strong>${s.y}${s.inc?' (até '+MN[s.meses-1]+')':''}</strong>` + (s.bru!=null ? `<br>Receita bruta: ${brl(s.bru)} (100%)` + DTIPOS.map(([t,n],j) => s.d[j] ? `<br>${n}: ${brl(s.d[j])} (${pb(s.d[j],s.bru)})` : '').join('') : '') + `<br><b>Receita líquida: ${brl(s.liq)}${s.bru ? ` (${pb(s.liq,s.bru)})` : ''}</b>` + (s.vl!=null ? `<br>Variação: ${signed(pct(s.vl))}` : '');
         tip.hidden = false; const bb = r.getBBox(); tip.style.left = Math.min(Math.max(bb.x+bb.width/2,120),W-120)+'px'; tip.style.top = '40px'; });
       r.addEventListener('mouseleave', () => tip.hidden = true); });
     el.querySelectorAll('rect[data-j]').forEach(r => { const j = +r.dataset.j;
@@ -1564,6 +1564,7 @@ function graficoEvo(S, nM){
   drawers.evo();
   if(!drawers.eobs){ drawers.eobs = true; new ResizeObserver(()=>drawers.evo && drawers.evo()).observe(el); }
 }
+const pb = (v, b) => b ? dec(v/b*100, 2) + '%' : '–';   // % da receita bruta, 2 casas
 function evoAnoCor(i, n){ const C = ['#e07b39','#2a9d8f','#b0559e','#8c96a3','#c9a63a']; return i===n-1 ? 'var(--s1)' : C[(n-2-i) % C.length]; }
 $('evoper').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if(!b) return; evoPer = b.dataset.v; try { localStorage.setItem('pfc-evoper', evoPer); } catch(x){} desenharEvo(); });
 $('evovis').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if(!b) return; evoVis = b.dataset.v; try { localStorage.setItem('pfc-evovis', evoVis); } catch(x){} desenharEvo(); });
