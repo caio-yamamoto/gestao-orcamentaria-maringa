@@ -254,6 +254,7 @@ details.fbox>summary{display:none}
 
 /* gráfico */
 :root{--prev:#b7cbe0;--s1:#155c98}
+:root{--evr:#e07b39;--evs:#c0516e;--evd:#8a6bbf;--evf:#9aa7b5;--evo:#c9a63a}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--prev:#3d5672;--s1:#5ea3e0}}
 :root[data-theme="dark"]{--prev:#3d5672;--s1:#5ea3e0}
 .legend i.sw{width:12px;height:12px;border-radius:3px}
@@ -394,6 +395,11 @@ table.clean td.pt{color:var(--muted);padding-left:4px;font-size:.8rem}table.clea
 #exsec td.mut{color:var(--muted)}
 #exsec td.vazio{padding:18px;color:var(--muted);text-align:left}
 #tded td.nm,#tded th.nm{min-width:190px}
+#evosec .right{display:flex;gap:8px;flex-wrap:wrap}
+#evochips{margin:4px 0 12px;align-items:center}
+#tevo{font-size:12.5px}
+#tevo th,#tevo td{padding-left:6px;padding-right:6px}
+#tevo th{white-space:normal}
 #tded,#tdedm{font-size:13px}
 #tded th,#tded td{padding-left:8px;padding-right:8px}
 #tded td.cod,#tded th.cod{width:1%;white-space:nowrap;min-width:115px}
@@ -807,7 +813,7 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
       <div class="prog" id="prog"></div>
     </div>
 
-    <nav class="subtabs" data-aba="receita" role="tablist" aria-label="Seções"><button type="button" role="tab" data-s="geral">Visão geral</button><button type="button" role="tab" data-s="nat">Por natureza</button><button type="button" role="tab" data-s="cmp">Comparativo anual</button><button type="button" role="tab" data-s="mes">Mês a mês</button><button type="button" role="tab" data-s="ded">Bruta e deduções</button><button type="button" role="tab" data-s="exc">Excesso de arrecadação</button></nav>
+    <nav class="subtabs" data-aba="receita" role="tablist" aria-label="Seções"><button type="button" role="tab" data-s="geral">Visão geral</button><button type="button" role="tab" data-s="nat">Por natureza</button><button type="button" role="tab" data-s="cmp">Comparativo anual</button><button type="button" role="tab" data-s="mes">Mês a mês</button><button type="button" role="tab" data-s="ded">Deduções</button><button type="button" role="tab" data-s="evo">Evolução</button><button type="button" role="tab" data-s="exc">Excesso de arrecadação</button></nav>
 
     <div class="sec" data-sub="geral">
       <div class="sec-h"><h2 id="ct">Previsto e realizado</h2><button type="button" class="info" id="cinfo" aria-label="Sobre o gráfico">i</button>
@@ -865,6 +871,21 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
       <div class="sec-h"><h2 id="dedt2">Deduções mês a mês</h2><button type="button" class="info" data-tip="Valores de cada mês, com os filtros da página. O mês em aberto vai até a data em que a view foi gerada." aria-label="Sobre as deduções mês a mês">i</button></div>
       <p class="note">Valores em R$.</p>
       <div class="tablebox"><table class="clean" id="tdedm"></table></div>
+    </div>
+
+    <div class="sec" data-sub="evo" id="evosec">
+      <div class="sec-h"><h2 id="evot">Evolução da receita desde 2023</h2><button type="button" class="info" data-tip="Arrecadação de cada ano no mesmo período (janeiro até o último mês fechado do ano mais recente), para comparar anos de igual duração; em “Ano inteiro”, o ano corrente vai até a última atualização. Barras: receita líquida (azul) e, empilhadas acima, as deduções; a altura total é a receita bruta. Segue os filtros da página (receita, natureza, fonte); o exercício e o mês do topo não se aplicam aqui. 2023 e 2024 vêm da view de receita realizada e não têm previsão. Valores nominais (sem correção pela inflação)." aria-label="Sobre a evolução da receita">i</button>
+        <div class="right"><div class="seg2" id="evoper" role="group" aria-label="Período"><button type="button" data-v="per" aria-pressed="true">Mesmo período</button><button type="button" data-v="ano" aria-pressed="false">Ano inteiro</button></div>
+        <div class="seg2" id="evovis" role="group" aria-label="Gráfico"><button type="button" data-v="ano" aria-pressed="true">Por ano</button><button type="button" data-v="mes" aria-pressed="false">Mês a mês</button></div></div></div>
+      <div class="chips" id="evochips" role="group" aria-label="Receita"></div>
+      <div class="kpis" id="evokpis"></div>
+      <div class="legend" id="evolg"></div>
+      <div class="chart" id="evoch"></div>
+    </div>
+    <div class="sec" data-sub="evo">
+      <div class="sec-h"><h2 id="evot2">Ano a ano</h2><button type="button" class="info" data-tip="Variação = em relação ao ano anterior, no mesmo período. Deduções em % da receita bruta. Em verde, crescimento acima de 5%; em vermelho, queda acima de 5%." aria-label="Sobre a tabela ano a ano">i</button></div>
+      <p class="note">Valores em R$.</p>
+      <div class="tablebox"><table class="clean" id="tevo"></table></div>
     </div>
 
     <div class="sec" data-sub="exc" id="exsec">
@@ -1373,7 +1394,7 @@ function render(){
   $('mini').innerHTML = DEST.map(([n,pre]) => { const o = zero(); A.itens.forEach(it => { if(it[1].startsWith(pre+'.') && passa(it,{receita:true,nat:true})){ add(o.prev,it[2]); add(o.real,it[3]); } });
     const p = sumTo(o.prev,m), r = sumTo(o.real,m), q = ratio(r,p);
     return `<button type="button" class="mc" data-p="${pre}" aria-pressed="${SEL.has(pre)}"><span class="n">${n}</span><span class="v">${brl(r)}</span><div class="bar" role="img" aria-label="${pct(q)} do previsto"><i style="width:${Math.max(0,Math.min(120,q||0))/1.2}%"></i><b style="left:${100/1.2}%"></b></div><span class="p">${pct(q)} de ${short(p)} previstos</span></button>`; }).join('');
-  desenharNat(); desenharMes(); desenharExc(); desenharCmp(); desenharDed();
+  desenharNat(); desenharMes(); desenharExc(); desenharCmp(); desenharDed(); desenharEvo();
   $('rodape').textContent = `Fontes: ${A.origem==='view' ? 'view de receita realizada mensal (vw_receita_realizada_mensal)' : 'relatórios "Receita Realizada por Fonte" de cada mês'} e previsão orçamentária por fonte e natureza de ${curY}, do sistema contábil. Nomes das naturezas do Quadro das Receitas por Natureza, com acentuação ajustada.`;
   if($('det').open) desenharDet();
 }
@@ -1461,6 +1482,92 @@ $('tded').addEventListener('click', e => { const b = e.target.closest('button.tg
 $('dedabre').addEventListener('click', () => { const T = arvoreDed(DATA.anos[curY]); Object.values(T.idx).forEach(n => { if(n.kids.length && n.key.split('.').length<=6) abertosDed.add(n.key); }); desenharDed(); });
 $('dedfecha').addEventListener('click', () => { abertosDed.clear(); abertosDed.add('1'); desenharDed(); });
 $('dedso').addEventListener('click', () => { dedSo = !dedSo; try { localStorage.setItem('pfc-dedso', dedSo?'1':'0'); } catch(e){} desenharDed(); });
+
+/* ===================== EVOLUÇÃO DESDE 2023 (aba Receita, 18/12/2026) ===================== */
+let evoPer = 'per', evoVis = 'ano';
+try { const a = localStorage.getItem('pfc-evoper'), b = localStorage.getItem('pfc-evovis'); if(a==='per'||a==='ano') evoPer = a; if(b==='ano'||b==='mes') evoVis = b; } catch(e){}
+const EVOCOR = ['var(--evr)','var(--evs)','var(--evd)','var(--evf)','var(--evo)'];
+function evoAnos(){   // [{y, meses, parcial, real:[12], d:[5][12] | null}] com os filtros da página
+  const ys = [...new Set([...Object.keys(DATA.historico||{}), ...YEARS])].sort();
+  return ys.map(y => { const A = DATA.anos[y], H = !A && DATA.historico[y]; const real = Z12();
+    (A ? A.itens : H.itens).forEach(it => { if(passa(it)) add(real, A ? it[3] : it[2]); });
+    const dd = A ? A.ded : H.ded, okD = dd && (!A || (A.dedMeses||[]).length >= A.meses);
+    let d = null; if(okD){ d = [Z12(),Z12(),Z12(),Z12(),Z12()]; dd.forEach(it => { if(passa(it)) add(d[DEDIX[it[2]] ?? 4], it[3]); }); }
+    return {y, meses: A ? A.meses : H.meses, parcial: A ? A.parcial : null, real, d}; });
+}
+function desenharEvo(){
+  const L = evoAnos(), ult = L[L.length-1], fech = ult.parcial ? ult.parcial-1 : ult.meses;
+  const nM = evoPer==='per' ? Math.max(1, fech) : 12, per = nM===12 ? 'ano inteiro' : nM===1 ? 'janeiro' : `janeiro a ${MN[nM-1]}`;
+  const S = L.map(o => { const n = Math.min(nM, o.meses), liq = sumTo(o.real, n), d = o.d ? o.d.map(a => -sumTo(a, n)) : null, dt = d ? d.reduce((s,x)=>s+x,0) : null;
+    return {...o, n, liq, d, dt, bru: d ? liq + dt : null, inc: nM===12 && (o.parcial || o.meses<12)}; });
+  S.forEach((s,i) => { const p = S[i-1]; s.vl = p && p.liq ? (s.liq-p.liq)/Math.abs(p.liq)*100 : null; s.vb = p && p.bru && s.bru!=null ? (s.bru-p.bru)/Math.abs(p.bru)*100 : null; });
+  const filtro = resumoFiltro();
+  $('evot').textContent = 'Evolução da receita desde ' + S[0].y + (filtro ? ' · '+filtro : '');
+  $('evot2').textContent = `Ano a ano · ${per}` + (filtro ? ' · '+filtro : '');
+  $('evochips').innerHTML = `<span class="note">Receita:</span>` + [['Todas','']].concat(DEST).map(([n,pre]) => `<button type="button" class="chip" data-p="${pre}" aria-pressed="${pre ? SEL.has(pre) : !SEL.size}">${n}</button>`).join('');
+  document.querySelectorAll('#evoper button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v===evoPer));
+  document.querySelectorAll('#evovis button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v===evoVis));
+  const a = S[S.length-1], b = S[S.length-2], z = S[0], anos = +a.y - +z.y, cagr = z.liq>0 && a.liq>0 && anos>0 && !a.inc ? (Math.pow(a.liq/z.liq, 1/anos)-1)*100 : null;
+  const cv = v => v==null ? '' : v>5 ? 'good-t' : v<-5 ? 'crit-t' : '';
+  const k = (l,v,c,cl) => `<div class="kpi${cl||''}"><span class="label">${l}</span><span class="v">${v}</span><span class="c">${c}</span></div>`;
+  $('evokpis').innerHTML = k(`Receita líquida ${a.y}`, brl(a.liq), capP(per) + (a.inc ? ' · ano em andamento' : ''), ' r') +
+    k(`Variação ${b ? b.y+' → '+a.y : ''}`, `<span class="${cv(a.vl)}">${a.vl==null ? '–' : signed(pct(a.vl))}</span>`, b ? `${signed(brl(a.liq-b.liq))} no mesmo período` : '') +
+    k(`Crescimento médio ao ano`, `<span class="${cv(cagr)}">${cagr==null ? '–' : signed(pct(cagr))}</span>`, cagr==null ? 'Escolha “Mesmo período” para comparar' : `De ${z.y} a ${a.y}, ${per} (nominal)`) +
+    k(`Deduções ${a.y}`, a.dt==null ? '–' : brl(a.dt), a.dt==null ? 'Sem a view para este ano' : `${pct(ratio(a.dt,a.bru))} da receita bruta${a.d[0] ? '' : ' · sem renúncia lançada'}`);
+  // tabela
+  const v = (x) => x==null ? '–' : brl(x).replace(/R\$\s?/,''), vp = x => x==null ? '–' : signed(pct(x));
+  $('tevo').innerHTML = `<thead><tr><th class="left">Ano</th><th>Receita bruta</th><th>Var. %</th>${DTIPOS.map(([t,n]) => `<th>${n}</th>`).join('')}<th>Deduções % da bruta</th><th>Receita líquida</th><th>Var. %</th></tr></thead><tbody>` +
+    S.map(s => `<tr${s===a?' class="sel"':''}><td class="left">${s.y}${s.inc?' <span class="note">(até '+MN[s.meses-1]+')</span>':''}</td><td>${v(s.bru)}</td><td class="${cv(s.vb)}">${vp(s.vb)}</td>${(s.d||[null,null,null,null,null]).map(x => `<td>${x==null?'–':x?v(x):'–'}</td>`).join('')}<td>${s.dt==null?'–':pct(ratio(s.dt,s.bru))}</td><td><b>${v(s.liq)}</b></td><td class="${cv(s.vl)}">${vp(s.vl)}</td></tr>`).join('') + '</tbody>';
+  graficoEvo(S, nM);
+}
+function graficoEvo(S, nM){
+  const el = $('evoch');
+  if(evoVis==='ano') $('evolg').innerHTML = `<span><i class="sw" style="background:var(--s1)"></i>Receita líquida</span>` + DTIPOS.map(([t,n],j) => `<span><i class="sw" style="background:${EVOCOR[j]}"></i>${n}</span>`).join('');
+  else $('evolg').innerHTML = S.map((s,i) => `<span><i class="sw" style="background:${evoAnoCor(i,S.length)}"></i>${s.y}</span>`).join('');
+  drawers.evo = function(){
+    const W = Math.max(280, el.clientWidth), H = 300, m = {l:58,r:14,t:30,b:26};
+    let g = '';
+    if(evoVis==='ano'){
+      const top = Math.max(1, ...S.map(s => s.bru!=null ? s.bru : s.liq)), {step,max} = eixo(top), y = v => H-m.b - Math.max(0,v)/max*(H-m.t-m.b);
+      for(let t=0;t<=max+1;t+=step) g += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" style="stroke:var(--line)"/><text x="${m.l-6}" y="${y(t)+4}" text-anchor="end" font-size="11" style="fill:var(--muted)">${tk(t)}</text>`;
+      const bw = (W-m.l-m.r)/S.length, cw = Math.min(90, bw*0.5);
+      S.forEach((s,i) => { const x = m.l + bw*i + (bw-cw)/2; let base = 0;
+        const seg = (val, cor) => { if(val<=0) return; const y0 = y(base), y1 = y(base+val); g += `<rect x="${x}" y="${y1}" width="${cw}" height="${Math.max(0.5,y0-y1)}" style="fill:${cor}"/>`; base += val; };
+        seg(s.liq, 'var(--s1)'); if(s.d) s.d.forEach((dv,j) => seg(dv, EVOCOR[j]));
+        const yt = y(base);
+        g += `<text x="${x+cw/2}" y="${yt-16}" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--ink)">${tk(s.liq)}</text>`;
+        if(s.vl!=null) g += `<text x="${x+cw/2}" y="${yt-3}" text-anchor="middle" font-size="11" font-weight="600" style="fill:${s.vl>5?'var(--good-ink)':s.vl<-5?'var(--crit-ink)':'var(--muted)'}">${signed(pct(s.vl))}</text>`;
+        g += `<text x="${x+cw/2}" y="${H-8}" text-anchor="middle" font-size="12" style="fill:var(--ink-2)">${s.y}${s.inc?'*':''}</text>`;
+        g += `<rect data-i="${i}" x="${m.l+bw*i}" y="0" width="${bw}" height="${H}" fill="transparent"/>`; });
+    } else {
+      const top = Math.max(1, ...S.flatMap(s => s.real.slice(0, s.meses))), {step,max} = eixo(top), y = v => H-m.b - Math.max(0,v)/max*(H-m.t-m.b);
+      const bw = (W-m.l-m.r)/12, cx = i => m.l + bw*i + bw/2;
+      for(let t=0;t<=max+1;t+=step) g += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" style="stroke:var(--line)"/><text x="${m.l-6}" y="${y(t)+4}" text-anchor="end" font-size="11" style="fill:var(--muted)">${tk(t)}</text>`;
+      S.forEach((s,i) => { const n = s.parcial ? s.parcial-1 : s.meses, cor = evoAnoCor(i,S.length), ult = i===S.length-1;
+        g += `<polyline fill="none" stroke-width="${ult?3:2}" stroke-linejoin="round" stroke-linecap="round" style="stroke:${cor}" points="${s.real.slice(0,n).map((v,j)=>cx(j)+','+y(v)).join(' ')}"/>`;
+        if(ult) s.real.slice(0,n).forEach((v,j) => g += `<circle cx="${cx(j)}" cy="${y(v)}" r="3" style="fill:${cor};stroke:var(--surface)" stroke-width="1.5"/>`); });
+      for(let j=0;j<12;j++){ if(W>=520 || j%2===0) g += `<text x="${cx(j)}" y="${H-8}" text-anchor="middle" font-size="11" style="fill:var(--muted)">${M3[j]}</text>`;
+        g += `<rect data-j="${j}" x="${m.l+bw*j}" y="0" width="${bw}" height="${H}" fill="transparent"/>`; }
+    }
+    g += `<line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}" style="stroke:var(--line-2)"/>`;
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico da evolução da receita; os valores estão na tabela Ano a ano">${g}</svg><div class="tip" hidden></div>`;
+    const tip = el.querySelector('.tip');
+    el.querySelectorAll('rect[data-i]').forEach(r => { const s = S[+r.dataset.i];
+      r.addEventListener('mouseenter', () => { tip.innerHTML = `<strong>${s.y}${s.inc?' (até '+MN[s.meses-1]+')':''}</strong>` + (s.bru!=null ? `<br>Receita bruta: ${brl(s.bru)}` + DTIPOS.map(([t,n],j) => s.d[j] ? `<br>${n}: ${brl(s.d[j])}` : '').join('') : '') + `<br><b>Receita líquida: ${brl(s.liq)}</b>` + (s.vl!=null ? `<br>Variação: ${signed(pct(s.vl))}` : '');
+        tip.hidden = false; const bb = r.getBBox(); tip.style.left = Math.min(Math.max(bb.x+bb.width/2,120),W-120)+'px'; tip.style.top = '40px'; });
+      r.addEventListener('mouseleave', () => tip.hidden = true); });
+    el.querySelectorAll('rect[data-j]').forEach(r => { const j = +r.dataset.j;
+      r.addEventListener('mouseenter', () => { tip.innerHTML = `<strong>${capP(MN[j])}</strong>` + S.map((s,i) => { const n = s.parcial ? s.parcial-1 : s.meses; if(j>=n) return ''; const p = S[i-1], vp = p && j < (p.parcial ? p.parcial-1 : p.meses) && p.real[j] ? (s.real[j]-p.real[j])/Math.abs(p.real[j])*100 : null; return `<br>${s.y}: ${brl(s.real[j])}${vp!=null?` (${signed(pct(vp))})`:''}`; }).join('');
+        tip.hidden = false; const bb = r.getBBox(); tip.style.left = Math.min(Math.max(bb.x+bb.width/2,120),W-120)+'px'; tip.style.top = '40px'; });
+      r.addEventListener('mouseleave', () => tip.hidden = true); });
+  };
+  drawers.evo();
+  if(!drawers.eobs){ drawers.eobs = true; new ResizeObserver(()=>drawers.evo && drawers.evo()).observe(el); }
+}
+function evoAnoCor(i, n){ const C = ['#e07b39','#2a9d8f','#b0559e','#8c96a3','#c9a63a']; return i===n-1 ? 'var(--s1)' : C[(n-2-i) % C.length]; }
+$('evoper').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if(!b) return; evoPer = b.dataset.v; try { localStorage.setItem('pfc-evoper', evoPer); } catch(x){} desenharEvo(); });
+$('evovis').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if(!b) return; evoVis = b.dataset.v; try { localStorage.setItem('pfc-evovis', evoVis); } catch(x){} desenharEvo(); });
+$('evochips').addEventListener('click', e => { const b = e.target.closest('.chip'); if(!b) return; alternar(e, b.dataset.p); render(); });
 
 /* ===================== COMPARATIVO COM O ANO ANTERIOR (aba Receita) ===================== */
 let modoC = 'mensal';
