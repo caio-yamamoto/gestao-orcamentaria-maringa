@@ -1366,15 +1366,15 @@ function desenharNat(){
     const lab = re ? esc(k.label).replace(re, x=>`<mark>${x}</mark>`) : esc(k.label);
     out.push(`<tr class="n${Math.min(nv,2)}"><td class="cod">${re ? esc(k.code).replace(re,x=>`<mark>${x}</mark>`) : k.code}</td><td class="nm" style="padding-left:${12+nv*16}px">`+
       (temK ? `<button type="button" class="tg" data-k="${k.key}" aria-expanded="${open}"><span class="ar" aria-hidden="true">▸</span><span>${lab}</span></button>` : `<span class="tg"><span class="sp"></span><span>${lab}</span></span>`)+
-      `</td><td>${brl(pp)}</td><td>${brl(rr)}</td><td class="${corDif(dif,pp)}">${signed(brl(dif))}</td><td>${pct(ratio(rr,pp))}</td><td class="xtra"${mais?'':' hidden'}>${brl(pa)}</td><td class="xtra"${mais?'':' hidden'}>${pct(ratio(rr,pa))}</td></tr>`);
+      `</td><td class="xtra"${mais?'':' hidden'}>${brl(pa)}</td><td>${brl(pp)}</td><td>${brl(rr)}</td><td class="${corDif(dif,pp)}">${signed(brl(dif))}</td><td>${pct(ratio(rr,pp))}</td><td class="xtra"${mais?'':' hidden'}>${pct(ratio(rr,pa))}</td></tr>`);
     if(temK && open) lin(k, nv+1); });
   lin(T.raiz, 0);
   const tp = sumTo(T.raiz.kids.reduce((a,k)=>{ add(a,k.prev); return a; }, new Array(12).fill(0)),12);
   const t = zero(); T.raiz.kids.forEach(k=>{ add(t.prev,k.prev); add(t.real,k.real); }); const pp = sumTo(t.prev,m), rr = sumTo(t.real,m);
   const x = mais ? '' : ' hidden';
-  $('tnat').innerHTML = `<thead><tr><th class="cod">Código</th><th class="nm">Natureza</th><th>Previsto até ${M3[m-1].toLowerCase()}</th><th>Realizado</th><th>Diferença</th><th>%</th><th class="xtra"${x}>Previsto no ano</th><th class="xtra"${x}>% do ano</th></tr></thead><tbody>` +
+  $('tnat').innerHTML = `<thead><tr><th class="cod">Código</th><th class="nm">Natureza</th><th class="xtra"${x}>Previsto no ano</th><th>Previsto até ${M3[m-1].toLowerCase()}</th><th>Realizado</th><th>Diferença</th><th>%</th><th class="xtra"${x}>% do ano</th></tr></thead><tbody>` +
     (out.length ? out.join('') : `<tr><td colspan="8">Nada encontrado para “${esc(q)}”.</td></tr>`) +
-    (filtro ? '' : `<tr class="tot"><td></td><td>Total</td><td>${brl(pp)}</td><td>${brl(rr)}</td><td>${signed(brl(rr-pp))}</td><td>${pct(ratio(rr,pp))}</td><td class="xtra"${x}>${brl(tp)}</td><td class="xtra"${x}>${pct(ratio(rr,tp))}</td></tr>`) + '</tbody>';
+    (filtro ? '' : `<tr class="tot"><td></td><td>Total</td><td class="xtra"${x}>${brl(tp)}</td><td>${brl(pp)}</td><td>${brl(rr)}</td><td>${signed(brl(rr-pp))}</td><td>${pct(ratio(rr,pp))}</td><td class="xtra"${x}>${pct(ratio(rr,tp))}</td></tr>`) + '</tbody>';
 }
 
 /* tipos de dedução da view vw_receita_realizada_mensal (usados na Evolução) */
