@@ -1400,8 +1400,8 @@ function desenharEvo(){
   const L = evoAnos(), ult = L[L.length-1], fech = ult.parcial ? ult.parcial-1 : ult.meses;
   // período: janeiro até o mês do topo ("Acumulado até"), sem passar do último mês fechado do exercício escolhido
   const nM = evoPer==='per' ? Math.max(1, Math.min(curM, fech)) : 12, per = nM===12 ? 'ano inteiro' : nM===1 ? 'janeiro' : `janeiro a ${MN[nM-1]}`;
-  const S = L.map(o => { const n = Math.min(nM, o.meses), liq = sumTo(o.real, n), okD = o.d && Array.from({length:n},(x,i)=>i+1).every(i => o.dm.has(i)), d = okD ? o.d.map(a => -sumTo(a, n)) : null, dt = d ? d.reduce((s,x)=>s+x,0) : null;
-    return {...o, n, liq, d, dt, bru: d ? liq + dt : null, inc: nM===12 && (o.parcial || o.meses<12)}; });
+  const S = L.map(o => { const n = Math.min(nM, o.meses), liq = sumTo(o.real, n), ms = Array.from({length:n},(x,i)=>i+1), msD = ms.filter(i => o.dm.has(i)), dFalta = o.d ? ms.filter(i => !o.dm.has(i)) : [], d = o.d && msD.length ? o.d.map(a => -msD.reduce((s,i) => s + a[i-1], 0)) : null, dt = d ? d.reduce((s,x)=>s+x,0) : null;
+    return {...o, n, liq, d, dt, dFalta, bru: d ? liq + dt : null, inc: nM===12 && (o.parcial || o.meses<12)}; });
   S.forEach((s,i) => { const p = S[i-1]; s.vl = p && p.liq ? (s.liq-p.liq)/Math.abs(p.liq)*100 : null; s.vb = p && p.bru && s.bru!=null ? (s.bru-p.bru)/Math.abs(p.bru)*100 : null; });
   const filtro = resumoFiltro();
   $('evot').textContent = 'Evolução da receita desde ' + S[0].y + (filtro ? ' · '+filtro : '');
@@ -1409,13 +1409,13 @@ function desenharEvo(){
   document.querySelectorAll('#evoper button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v===evoPer));
   const tabE = evoGT==='tab'; $('evograf').hidden = tabE; $('evotab').hidden = !tabE;
   document.querySelectorAll('#evogt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v===evoGT));
-  const a = S[S.length-1], b = S[S.length-2], z = S[0], anos = +a.y - +z.y, cagr = z.liq>0 && a.liq>0 && anos>0 && !a.inc ? (Math.pow(a.liq/z.liq, 1/anos)-1)*100 : null;
+  const a = S[S.length-1], b = S[S.length-2], z = S[0], anos = +a.y - +z.y, cagr = z.liq>0 && a.liq>0 && anos>0 ? (Math.pow(a.liq/z.liq, 1/anos)-1)*100 : null;
   const cv = v => v==null ? '' : v>5 ? 'good-t' : v<-5 ? 'crit-t' : '';
   const k = (l,v,c,cl) => `<div class="kpi${cl||''}"><span class="label">${l}</span><span class="v">${v}</span><span class="c">${c}</span></div>`;
   $('evokpis').innerHTML = k(`Receita líquida ${a.y}`, brl(a.liq), capP(per) + (a.inc ? ' · ano em andamento' : ''), ' r') +
-    k(`Variação ${b ? b.y+' → '+a.y : ''}`, `<span class="${cv(a.vl)}">${a.vl==null ? '–' : signed(pct(a.vl))}</span>`, b ? `${signed(brl(a.liq-b.liq))} no mesmo período` : '') +
-    k(`Crescimento médio ao ano`, `<span class="${cv(cagr)}">${cagr==null ? '–' : signed(pct(cagr))}</span>`, cagr==null ? 'Escolha “Mesmo período” para comparar' : `De ${z.y} a ${a.y}, ${per} (nominal)`) +
-    k(`Deduções ${a.y}`, a.dt==null ? '–' : brl(a.dt), a.dt==null ? 'Sem a separação por tipo de dedução no período' : `${pct(ratio(a.dt,a.bru))} da receita bruta${a.d[0] ? '' : ' · sem renúncia lançada'}`);
+    k(`Variação ${b ? b.y+' → '+a.y : ''}`, `<span class="${cv(a.vl)}">${a.vl==null ? '–' : signed(pct(a.vl))}</span>`, b ? `${signed(brl(a.liq-b.liq))} ${a.inc ? `(${b.y} fechado × ${a.y} até ${MN[a.meses-1]}, em andamento)` : 'no mesmo período'}` : '') +
+    k(`Crescimento médio ao ano`, `<span class="${cv(cagr)}">${cagr==null ? '–' : signed(pct(cagr))}</span>`, cagr==null ? '' : `De ${z.y} a ${a.y}, ${per}${a.inc ? ` (${a.y} até ${MN[a.meses-1]}, em andamento)` : ''} · nominal`) +
+    k(`Deduções ${a.y}`, a.dt==null ? '–' : brl(a.dt), a.dt==null ? 'Sem a separação por tipo de dedução no período' : `${pct(ratio(a.dt,a.bru))} da receita bruta${a.d[0] ? '' : ' · sem renúncia lançada'}${a.dFalta.length ? ` · ${a.dFalta.map(i => MN[i-1]).join(', ')} ainda sem separação` : ''}`);
   // tabela
   const v = (x) => x==null ? '–' : brl(x).replace(/R\$\s?/,''), vp = x => x==null ? '–' : signed(pct(x));
   $('tevo').innerHTML = `<thead><tr><th class="left">Ano</th><th>Receita bruta</th><th>Var. %</th>${DTIPOS.map(([t,n]) => `<th>${n}</th>`).join('')}<th>Deduções % da bruta</th><th>Receita líquida</th><th>Var. %</th></tr></thead><tbody>` +
@@ -1455,7 +1455,7 @@ function graficoEvo(S, nM){
     el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico da evolução da receita; os valores estão na tabela Ano a ano">${g}</svg><div class="tip" hidden></div>`;
     const tip = el.querySelector('.tip');
     el.querySelectorAll('rect[data-i]').forEach(r => { const s = S[+r.dataset.i];
-      r.addEventListener('mouseenter', () => { tip.innerHTML = `<strong>${s.y}${s.inc?' (até '+MN[s.meses-1]+')':''}</strong>` + (s.bru!=null ? `<br>Receita bruta: ${brl(s.bru)} (100%)` + DTIPOS.map(([t,n],j) => s.d[j] ? `<br>${n}: ${brl(s.d[j])} (${pb(s.d[j],s.bru)})` : '').join('') : '') + `<br><b>Receita líquida: ${brl(s.liq)}${s.bru ? ` (${pb(s.liq,s.bru)})` : ''}</b>` + (s.vl!=null ? `<br>Variação: ${signed(pct(s.vl))}` : '');
+      r.addEventListener('mouseenter', () => { tip.innerHTML = `<strong>${s.y}${s.inc?' (até '+MN[s.meses-1]+')':''}</strong>` + (s.bru!=null ? `<br>Receita bruta: ${brl(s.bru)} (100%)` + DTIPOS.map(([t,n],j) => s.d[j] ? `<br>${n}: ${brl(s.d[j])} (${pb(s.d[j],s.bru)})` : '').join('') : '') + (s.dFalta && s.dFalta.length && s.bru!=null ? `<br><i>Deduções sem ${s.dFalta.map(i => MN[i-1]).join(', ')} (ainda sem separação por tipo)</i>` : '') + `<br><b>Receita líquida: ${brl(s.liq)}${s.bru ? ` (${pb(s.liq,s.bru)})` : ''}</b>` + (s.vl!=null ? `<br>Variação: ${signed(pct(s.vl))}` : '');
         tip.hidden = false; const bb = r.getBBox(); tip.style.left = Math.min(Math.max(bb.x+bb.width/2,120),W-120)+'px'; tip.style.top = '40px'; });
       r.addEventListener('mouseleave', () => tip.hidden = true); });
     el.querySelectorAll('rect[data-j]').forEach(r => { const j = +r.dataset.j;
