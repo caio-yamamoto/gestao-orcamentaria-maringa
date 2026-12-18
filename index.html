@@ -664,11 +664,6 @@ header.pbar .fres{font-size:.76rem;color:var(--accent);font-weight:600;max-width
 }
 
 /* comparativo anual: colunas do orçado em tom mais leve */
-#tcmp td.orc{color:var(--ink-2)}
-#tcmp tr.fut td{color:var(--muted)}
-#tcmp td .cd{font-size:.72rem;color:var(--muted);font-weight:400}
-#tcmp tfoot tr.ano td{font-weight:500;color:var(--ink-2)}
-#tcmp th.orc{color:var(--muted)}
 /* aba saldo de superávit */
 header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(.em-sup) #satu{display:none}
 #skpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
@@ -808,7 +803,7 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
       <div class="prog" id="prog"></div>
     </div>
 
-    <nav class="subtabs" data-aba="receita" role="tablist" aria-label="Seções"><button type="button" role="tab" data-s="geral">Visão geral</button><button type="button" role="tab" data-s="nat">Por natureza</button><button type="button" role="tab" data-s="cmp">Comparativo anual</button><button type="button" role="tab" data-s="mes">Mês a mês</button><button type="button" role="tab" data-s="evo">Evolução</button><button type="button" role="tab" data-s="exc">Excesso de arrecadação</button></nav>
+    <nav class="subtabs" data-aba="receita" role="tablist" aria-label="Seções"><button type="button" role="tab" data-s="geral">Visão geral</button><button type="button" role="tab" data-s="nat">Por natureza</button><button type="button" role="tab" data-s="mes">Mês a mês</button><button type="button" role="tab" data-s="evo">Evolução</button><button type="button" role="tab" data-s="exc">Excesso de arrecadação</button></nav>
 
     <div class="sec" data-sub="geral">
       <div class="sec-h"><h2 id="ct">Previsto e realizado</h2><button type="button" class="info" id="cinfo" aria-label="Sobre o gráfico">i</button>
@@ -820,22 +815,6 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
     <div class="sec" data-sub="geral">
       <div class="sec-h"><h2>Principais tributos e transferências</h2><button type="button" class="info" data-tip="Clique em um item para filtrar a página por ele. A barra mostra o realizado sobre o previsto no período. As transferências estão líquidas da retenção para o FUNDEB." aria-label="Sobre os principais tributos">i</button></div>
       <div class="mini" id="mini"></div>
-    </div>
-
-    <div class="sec" data-sub="cmp">
-      <div class="sec-h"><h2 id="cmpt">Comparativo com o ano anterior</h2><button type="button" class="info" data-tip="Compara o arrecadado no ano com o arrecadado nos mesmos meses do ano anterior, com os filtros da página (por exemplo, só o IPTU). O orçado é a previsão da lei orçamentária de cada ano. Quando o mês escolhido está em aberto, ele fica fora da comparação, para comparar só meses completos." aria-label="Sobre o comparativo">i</button>
-        <div class="right"><div class="seg2" id="cmodo" role="group" aria-label="Modo do gráfico"><button type="button" data-modo="mensal" aria-pressed="true">Mensal</button><button type="button" data-modo="acumulado" aria-pressed="false">Acumulado</button></div></div></div>
-      <div id="cvazio" class="note" hidden></div>
-      <div id="ccorpo">
-      <div class="kpis" id="ckpis"></div>
-      <div class="legend" id="clg"></div>
-      <div class="chart" id="cch"></div>
-      </div>
-    </div>
-    <div class="sec" data-sub="cmp" id="cmpsec2">
-      <div class="sec-h"><h2 id="cmpt2">Mês a mês</h2><button type="button" class="info" data-tip="Orçado = cronograma mensal da lei orçamentária de cada ano. Variação = arrecadado no mês menos o arrecadado no mesmo mês do ano anterior; a acumulada compara de janeiro até o mês. Em verde, crescimento acima de 5%; em vermelho, queda acima de 5%. O mês em aberto aparece, mas fica fora das variações." aria-label="Sobre a tabela mês a mês do comparativo">i</button>
-        <div class="right"><button type="button" class="btn" id="cmptog" aria-expanded="true" aria-controls="cmptab">Ocultar tabela</button></div></div>
-      <div class="tablebox" id="cmptab"><table class="clean" id="tcmp"></table></div>
     </div>
 
     <div class="sec" data-sub="nat">
@@ -1372,7 +1351,7 @@ function render(){
   $('mini').innerHTML = DEST.map(([n,pre]) => { const o = zero(); A.itens.forEach(it => { if(it[1].startsWith(pre+'.') && passa(it,{receita:true,nat:true})){ add(o.prev,it[2]); add(o.real,it[3]); } });
     const p = sumTo(o.prev,m), r = sumTo(o.real,m), q = ratio(r,p);
     return `<button type="button" class="mc" data-p="${pre}" aria-pressed="${SEL.has(pre)}"><span class="n">${n}</span><span class="v">${brl(r)}</span><div class="bar" role="img" aria-label="${pct(q)} do previsto"><i style="width:${Math.max(0,Math.min(120,q||0))/1.2}%"></i><b style="left:${100/1.2}%"></b></div><span class="p">${pct(q)} de ${short(p)} previstos</span></button>`; }).join('');
-  desenharNat(); desenharMes(); desenharExc(); desenharCmp(); desenharEvo();
+  desenharNat(); desenharMes(); desenharExc(); desenharEvo();
   $('rodape').textContent = `Fontes: ${A.origem==='view' ? 'view de receita realizada mensal (vw_receita_realizada_mensal)' : 'relatórios "Receita Realizada por Fonte" de cada mês'} e previsão orçamentária por fonte e natureza de ${curY}, do sistema contábil. Nomes das naturezas do Quadro das Receitas por Natureza, com acentuação ajustada.`;
   if($('det').open) desenharDet();
 }
@@ -1494,92 +1473,11 @@ $('evoper').addEventListener('click', e => { const b = e.target.closest('button[
 $('evovis').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if(!b) return; evoVis = b.dataset.v; try { localStorage.setItem('pfc-evovis', evoVis); } catch(x){} desenharEvo(); });
 $('evochips').addEventListener('click', e => { const b = e.target.closest('.chip'); if(!b) return; alternar(e, b.dataset.p); render(); });
 
-/* ===================== COMPARATIVO COM O ANO ANTERIOR (aba Receita) ===================== */
-let modoC = 'mensal';
+/* ===================== ANO ANTERIOR (comparações e projeções) ===================== */
 const Z12 = () => new Array(12).fill(0);
 /* ano anterior para comparar/projetar: anos do portal ou, se não houver, o histórico da view (2023, 2024: só realizado, sem previsto) */
 function anoAnt(y){ if(DATA.anos[y]) return DATA.anos[y]; const H = DATA.historico && DATA.historico[y]; if(!H) return null;
   return H._w || (H._w = {meses:H.meses, parcial:null, semPrev:true, itens:H.itens.map(([f,c,r]) => [f,c,Z12(),r])}); }
-function dadosCmp(){
-  const A = DATA.anos[curY], py = String(+curY-1), B = anoAnt(py);
-  if(!B) return {erro:`Não há dados de ${py} para comparar com ${curY}. Anos disponíveis: ${YEARS.join(', ')}.`};
-  const mC = A.parcial === curM ? curM - 1 : curM;     // mês em aberto fica fora das variações
-  if(mC < 1) return {erro:`${capP(MN[0])} de ${curY} ainda está em aberto: o comparativo começa quando houver um mês fechado.`};
-  const t = {prev:Z12(), real:Z12()}, o = {prev:Z12(), real:Z12()};
-  FILTRADOS.forEach(it => { add(t.real, it[3]); add(o.real, it[2]); });
-  B.itens.filter(it => passa(it)).forEach(it => { add(t.prev, it[3]); add(o.prev, it[2]); });
-  return {A, B, py, mC, t, o, nB:Math.min(12, B.meses), nA:Math.min(curM, A.meses)};
-}
-const corVar = (d, base) => (!base && !d) ? 'mut' : (base && Math.abs(d)/Math.abs(base) <= 0.05) ? 'mut' : d<0 ? 'neg' : 'pos';
-const varP = (a, b) => b ? signed(pct((a-b)/Math.abs(b)*100)) : (a ? 'novo' : '–');
-function desenharCmp(){
-  const D = dadosCmp();
-  $('cvazio').hidden = !D.erro; $('ccorpo').hidden = !!D.erro; $('cmpsec2').hidden = !!D.erro;
-  if(D.erro){ $('cvazio').textContent = D.erro; $('tcmp').innerHTML = ''; return; }
-  const {t, o, py, mC, A, B, nB, nA} = D, ob = v => B.semPrev ? '–' : brl(v), per = mC === 1 ? MN[0] : `janeiro a ${MN[mC-1]}`, aberto = A.parcial === curM;
-  const a0 = sumTo(t.prev, mC), a1 = sumTo(t.real, mC), dv = a1 - a0, o0 = sumTo(o.prev, 12), o1 = sumTo(o.real, 12);
-  $('cmpt').textContent = `${curY} × ${py}`;
-  $('ckpis').innerHTML =
-    `<div class="kpi"><span class="label">Arrecadado em ${py}</span><span class="v">${brl(a0)}</span><span class="c">${capP(per)} · orçado no ano: ${ob(o0)}</span></div>`+
-    `<div class="kpi"><span class="label">Arrecadado em ${curY}</span><span class="v">${brl(a1)}</span><span class="c">${capP(per)} · orçado no ano: ${brl(o1)}${aberto ? `<br>${capP(MN[curM-1])} em aberto, fora da comparação` : ''}</span></div>`+
-    `<div class="kpi r"><span class="label">Variação</span><span class="v ${dv>=0?'good-t':'crit-t'}">${signed(brl(dv))}</span><span class="c"><b class="${dv>=0?'good-t':'crit-t'}">${a0 ? signed(pct(dv/Math.abs(a0)*100)) : '–'}</b> em relação a ${py}</span></div>`;
-  graficoC(t, py, mC, nB);
-  /* tabela mês a mês */
-  let ac0 = 0, ac1 = 0; const L = [];
-  for(let i = 0; i < 12; i++){
-    const r0 = i < nB ? t.prev[i] : null, r1 = i < nA ? t.real[i] : null, fecha = i < mC;
-    if(fecha){ ac0 += r0 || 0; ac1 += r1 || 0; }
-    const d = fecha && r0 != null ? r1 - r0 : null, dac = fecha ? ac1 - ac0 : null;
-    L.push(`<tr class="${i >= mC ? 'fut' : ''}"><td class="nm">${capP(MN[i])}${aberto && i === curM-1 ? ' <span class="cd">em aberto</span>' : ''}</td><td class="orc">${ob(o.prev[i])}</td><td>${r0 == null ? '–' : brl(r0)}</td><td class="orc">${brl(o.real[i])}</td><td>${r1 == null ? '–' : brl(r1)}</td>`+
-      `<td class="${d == null ? 'mut' : corVar(d, r0)}">${d == null ? '–' : signed(brl(d))}</td><td class="${d == null ? 'mut' : corVar(d, r0)}">${d == null ? '–' : varP(r1, r0)}</td><td class="${dac == null ? 'mut' : corVar(dac, ac0)}">${dac == null ? '–' : varP(ac1, ac0)}</td></tr>`);
-  }
-  const so0 = sumTo(o.prev, mC), so1 = sumTo(o.real, mC);
-  $('tcmp').innerHTML = `<thead><tr><th class="nm">Mês</th><th class="orc">Orçado ${py}</th><th>Arrecadado ${py}</th><th class="orc">Orçado ${curY}</th><th>Arrecadado ${curY}</th><th>Variação</th><th>Variação %</th><th>Variação acumulada %</th></tr></thead><tbody>${L.join('')}</tbody>`+
-    `<tfoot><tr class="tot"><td class="nm">${capP(per)}</td><td class="orc">${ob(so0)}</td><td>${brl(a0)}</td><td class="orc">${brl(so1)}</td><td>${brl(a1)}</td><td class="${corVar(dv,a0)}">${signed(brl(dv))}</td><td class="${corVar(dv,a0)}">${varP(a1,a0)}</td><td></td></tr>`+
-    `<tr class="tot ano"><td class="nm">Ano todo</td><td class="orc">${ob(o0)}</td><td>${nB === 12 ? brl(sumTo(t.prev,12)) : '–'}</td><td class="orc">${brl(o1)}</td><td>–</td><td></td><td></td><td></td></tr></tfoot>`;
-}
-/* gráfico: ano anterior (barra larga, clara) e ano escolhido (barra estreita, escura), mês a mês ou acumulado */
-function graficoC(t, py, mC, nB){
-  const el = $('cch');
-  $('clg').innerHTML = `<span><i class="sw" style="background:var(--prev)"></i>${py}</span><span><i class="sw" style="background:var(--s1)"></i>${curY}</span>`;
-  drawers.cch = function(){
-    const W = Math.max(280, el.clientWidth), H = 280, m = {l:54,r:modoC==='acumulado'?64:12,t:14,b:26};
-    let P = t.prev.slice(0, nB), R = t.real.slice(0, mC);
-    if(modoC==='acumulado'){ let a=0,b=0; P = P.map(v=>a+=v); R = R.map(v=>b+=v); }
-    const {step,max} = eixo(Math.max(1,...P,...R)), bw = (W-m.l-m.r)/12, y = v => H-m.b - Math.max(0,v)/max*(H-m.t-m.b), cx = i => m.l + bw*i + bw/2;
-    let g = '';
-    for(let k=0;k<=max+1;k+=step) g += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(k)}" y2="${y(k)}" style="stroke:var(--line)" stroke-width="1"/><text x="${m.l-6}" y="${y(k)+4}" text-anchor="end" font-size="11" style="fill:var(--muted)">${tk(k)}</text>`;
-    if(modoC==='mensal'){
-      const pw = Math.max(6, Math.min(56, bw*0.74)), rw = Math.max(4, pw*0.52);
-      const barra = (x0,w,h,cor) => { const r = Math.min(4, w/2, h/2); return `<path d="M${x0},${H-m.b} v${-(h-r)} q0,${-r} ${r},${-r} h${w-2*r} q${r},0 ${r},${r} v${h-r} z" style="fill:var(${cor})"/>`; };
-      for(let i=0;i<12;i++){ if(i<P.length){ const hp = H-m.b-y(P[i]); if(hp>0) g += barra(cx(i)-pw/2, pw, hp, '--prev'); } if(i<R.length){ const hr = H-m.b-y(R[i]); if(hr>0) g += barra(cx(i)-rw/2, rw, hr, '--s1'); } }
-    } else {
-      g += `<polyline fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--prev)" points="${P.map((v,i)=>cx(i)+','+y(v)).join(' ')}"/>`;
-      g += `<polyline fill="none" stroke-width="2.5" style="stroke:var(--s1)" points="${R.map((v,i)=>cx(i)+','+y(v)).join(' ')}"/>`;
-      R.forEach((v,i)=> g += `<circle cx="${cx(i)}" cy="${y(v)}" r="3" style="fill:var(--s1);stroke:var(--surface)" stroke-width="2"/>`);
-      if(P.length) g += `<text x="${cx(P.length-1)+8}" y="${y(P[P.length-1])+4}" font-size="11" style="fill:var(--ink-2)">${tk(P[P.length-1])}</text>`;
-      if(R.length) g += `<text x="${cx(R.length-1)+8}" y="${y(R[R.length-1])+(R.length===P.length && Math.abs(y(R[R.length-1])-y(P[P.length-1]))<13 ? 16 : 4)}" font-size="11" font-weight="600" style="fill:var(--ink)">${tk(R[R.length-1])}</text>`;
-    }
-    for(let i=0;i<12;i++){ if(W>=520 || i%2===0 || i===11) g += `<text x="${cx(i)}" y="${H-8}" text-anchor="middle" font-size="11" style="fill:var(--muted)">${M3[i]}</text>`;
-      g += `<rect data-i="${i}" x="${m.l+bw*i}" y="0" width="${bw}" height="${H}" fill="transparent"/>`; }
-    g += `<line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}" style="stroke:var(--line-2)" stroke-width="1"/>`;
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico do arrecadado por mês em ${curY} e ${py}; os valores estão na tabela abaixo">${g}</svg><div class="tip" hidden></div>`;
-    const tip = el.querySelector('.tip');
-    el.querySelectorAll('rect[data-i]').forEach(r => { const i = +r.dataset.i;
-      r.addEventListener('mouseenter', () => { const a = i<P.length ? P[i] : null, b = i<R.length ? R[i] : null;
-        tip.innerHTML = `<strong>${capP(MN[i])}${modoC==='acumulado'?' (acumulado)':''}</strong><br>${py}: ${a==null?'–':brl(a)}<br>${curY}: ${b==null?'–':brl(b)}${a!=null&&b!=null?`<br>Variação: ${signed(brl(b-a))}${a?` (${signed(pct((b-a)/Math.abs(a)*100))})`:''}`:''}`;
-        tip.hidden = false; tip.style.left = Math.min(Math.max(cx(i),110),W-110)+'px'; tip.style.top = (Math.min(a==null?H:y(a), b==null?H:y(b))-8)+'px'; });
-      r.addEventListener('mouseleave', () => tip.hidden = true); });
-  };
-  drawers.cch();
-}
-{ /* ocultar/mostrar a tabela mês a mês do comparativo (fica guardado no navegador) */
-  const tg = $('cmptog'); let oc = false; try { oc = localStorage.getItem('pfc-cmptab') === 'oculta'; } catch(e){}
-  const ap = () => { $('cmptab').hidden = oc; const pg = $('cmptab').nextElementSibling; if(pg && pg.classList.contains('pager')) pg.hidden = oc; tg.setAttribute('aria-expanded', !oc); tg.textContent = oc ? 'Mostrar tabela' : 'Ocultar tabela'; };
-  ap(); tg.addEventListener('click', () => { oc = !oc; ap(); try { localStorage.setItem('pfc-cmptab', oc ? 'oculta' : 'visivel'); } catch(e){} });
-}
-$('cmodo').addEventListener('click', e => { const b = e.target.closest('button[data-modo]'); if(!b) return; modoC = b.dataset.modo; $('cmodo').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x===b)); drawers.cch && drawers.cch(); });
-/* ===================== FIM DO COMPARATIVO ===================== */
 
 /* tabela mês a mês */
 const LUPA = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
