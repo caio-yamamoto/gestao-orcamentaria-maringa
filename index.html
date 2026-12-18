@@ -850,16 +850,16 @@ header.pbar .controls.sem-periodo .ctl,header.pbar.em-sup #hatu,header.pbar:not(
     </div>
 
     <div class="sec" data-sub="pda" id="pdasec">
-      <div class="sec-h"><h2 id="pdat">Principal, multas e dívida ativa</h2><button type="button" class="info" data-tip="Separa a arrecadação pelo tipo indicado no 7º nível da natureza da receita: principal (1), multas e juros (2), dívida ativa (3) e dívida ativa – multas e juros (4). Só as receitas que têm cobrança de multa ou dívida ativa (impostos, taxas, contribuições, multas); transferências ficam de fora. Período: janeiro até o mês do “Acumulado até”, em todos os anos (dezembro = ano inteiro). Receita líquida (depois das deduções). Segue também os filtros da página." aria-label="Sobre principal e dívida ativa">i</button>
+      <div class="sec-h"><h2 id="pdat">Principal, multas e dívida ativa</h2><button type="button" class="info" data-tip="Separa a arrecadação pelo tipo indicado no 7º nível da natureza da receita: principal (1), multas e juros (2), dívida ativa (3) e multas e juros da dívida ativa (4). Só as receitas que têm cobrança de multa ou dívida ativa (impostos, taxas, contribuições, multas); transferências ficam de fora. Período: janeiro até o mês do “Acumulado até”, em todos os anos (dezembro = ano inteiro). Receita líquida (depois das deduções). Segue também os filtros da página." aria-label="Sobre principal e dívida ativa">i</button>
         <div class="right"><div class="seg2" id="pdagt" role="group" aria-label="Ver como"><button type="button" data-v="graf" aria-pressed="true">Gráfico</button><button type="button" data-v="tab" aria-pressed="false">Tabela</button></div></div></div>
       <div class="chips" id="pdachips" role="group" aria-label="Receita"></div>
       <div class="kpis" id="pdakpis"></div>
       <div id="pdagraf"><div class="legend" id="pdalg"></div><div class="chart" id="pdach"></div></div>
-      <div id="pdatab" hidden><p class="note">Valores em R$. Dívida ativa = dívida ativa + dívida ativa – multas e juros.</p>
+      <div id="pdatab" hidden><p class="note">Valores em R$. Nos cartões, “Dívida ativa” soma o principal da dívida ativa e as multas e juros da dívida ativa.</p>
       <div class="tablebox"><table class="clean" id="tpdaa"></table></div></div>
     </div>
     <div class="sec" data-sub="pda">
-      <div class="sec-h"><h2 id="pdat2">Por receita</h2><button type="button" class="info" data-tip="Receitas do exercício escolhido no topo, no mesmo período, com cada tipo; ordenadas pelo total. A variação compara a dívida ativa (com multas e juros) com o mesmo período do ano anterior." aria-label="Sobre a tabela por receita">i</button></div>
+      <div class="sec-h"><h2 id="pdat2">Por receita</h2><button type="button" class="info" data-tip="Receitas do exercício escolhido no topo, no mesmo período, com cada tipo; ordenadas pelo total. A variação compara a dívida ativa (principal + multas e juros da dívida ativa) com o mesmo período do ano anterior." aria-label="Sobre a tabela por receita">i</button></div>
       <p class="note">Valores em R$.</p>
       <div class="tablebox rolagem"><table class="clean" id="tpdar"></table></div>
     </div>
@@ -1495,7 +1495,7 @@ $('evogt').addEventListener('click', e => { const b = e.target.closest('button[d
 $('evochips').addEventListener('click', e => { const b = e.target.closest('.chip'); if(!b) return; alternar(e, b.dataset.p); render(); });
 
 /* ===================== PRINCIPAL E DÍVIDA ATIVA (aba Receita, 18/12/2026) ===================== */
-const PTIPOS = [['1','Principal','var(--s1)'],['2','Multas e juros','#e07b39'],['3','Dívida ativa','#8a6bbf'],['4','Dívida ativa – multas e juros','#c9a63a']];
+const PTIPOS = [['1','Principal','var(--s1)'],['2','Multas e juros','#e07b39'],['3','Dívida ativa','#8a6bbf'],['4','Multas e juros (dívida ativa)','#c9a63a']];
 const PDACH = [['Todas',''],['IPTU','1.1.1.2.50'],['ISS','1.1.1.4.51'],['ITBI','1.1.1.2.53'],['Taxa de lixo','1.1.2.2.53'],['Taxas de fiscalização','1.1.2.1.01'],['COSIP','1.2.4.1.50'],['Multas','1.9.1.1.01']];
 let pdaGT = 'graf', pdaSel = ''; try { if(localStorage.getItem('pfc-pdagt')==='tab') pdaGT = 'tab'; } catch(e){}
 const pdaBase = c => c.split('.').slice(0,6).join('.');
